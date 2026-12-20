@@ -1,0 +1,6 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/admin/dashboard.html", "destination": "/api/admin/dashboard-page" }
+  ]
+}

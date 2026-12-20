@@ -1,0 +1,8 @@
+{
+  "name": "highschoolmai-site",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "admin:hash": "node scripts/make-admin-hash.js"
+  }
+}
