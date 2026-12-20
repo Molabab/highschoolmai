@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - +2 High School Mai</title>
+  <link rel="stylesheet" href="/admin/dashboard.css">
+  <script src="/admin/dashboard.js" defer></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p>+2 High School Mai, Hilsa</p>
+    </div>
+    <div class="top-actions">
+      <span id="welcome">Welcome Admin</span>
+      <button id="logoutButton" class="logout">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="stats">
+      <div class="stat-card">
+        <h3>Total Applications</h3>
+        <strong id="totalCount">0</strong>
+      </div>
+      <div class="stat-card pending">
+        <h3>Pending Applications</h3>
+        <strong id="pendingCount">0</strong>
+      </div>
+      <div class="stat-card completed">
+        <h3>Other Applications</h3>
+        <strong id="otherCount">0</strong>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <h2>Bonafide Applications</h2>
+        <button id="refreshButton" class="refresh">Refresh</button>
+      </div>
+
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="Search by Application No, Name, Mobile or Roll..."
+      >
+
+      <p id="listMessage">Loading applications...</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Application No.</th>
+              <th>Student Name</th>
+              <th>Father Name</th>
+              <th>Mobile</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="applicationRows">
+            <tr>
+              <td colspan="6" class="empty">Loading...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel edit-panel" id="editPanel">
+      <div class="section-heading">
+        <h2>Edit Student Application</h2>
+        <button type="button" id="closeEdit" class="close">Close</button>
+      </div>
+
+      <p>Application No: <strong id="editAppNo"></strong></p>
+
+      <form id="studentForm">
+        <div id="formFields" class="form-grid"></div>
+
+        <button type="submit" id="updateButton" class="update">
+          Update Application
+        </button>
+
+        <p id="editMessage"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>© +2 High School Mai | Admin Panel</p>
+  </footer>
+
+</body>
+</html>
