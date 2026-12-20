@@ -1508,6 +1508,81 @@ PRINT APPLICATION
     border-color:#0b2d67;
 
 }
+/*======================================
+DOWNLOAD PAGE BANNER & BADGES
+=======================================*/
+
+.page-banner {
+    background: linear-gradient(rgba(11, 45, 103, 0.90), rgba(11, 45, 103, 0.85));
+    color: #fff;
+    text-align: center;
+    padding: 55px 20px;
+}
+
+.page-banner h2 {
+    font-size: 36px;
+    color: #ffc107;
+    margin-bottom: 10px;
+}
+
+.page-banner p {
+    font-size: 16px;
+    color: #eee;
+}
+
+.download-note {
+    background: #fff8e1;
+    border-left: 5px solid #ffc107;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 20px auto 35px;
+    max-width: 900px;
+    text-align: left;
+    color: #333;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+.download-note i {
+    color: #d97706;
+    font-size: 22px;
+}
+
+.badge-new,
+.badge-12 {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.badge-new {
+    background: #e3f2fd;
+    color: #0b2d67;
+}
+
+.badge-12 {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.student-card .btn i {
+    font-size: 16px;
+    margin: 0 6px 0 0;
+    color: #0b2d67;
+    transition: none;
+}
+
+.student-card:hover .btn i {
+    transform: none;
+    color: #0b2d67;
+}
+
 
 
 /*======================================
