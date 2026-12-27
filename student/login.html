@@ -163,7 +163,8 @@
           sessionStorage.removeItem('ofss_admission');
         }
 
-        renderDashboard(data.student, data.alreadySubmitted, data.admission);
+        window.location.href = '/student/dashboard.html';
+
       } catch (err) {
         loginError.textContent = 'Server error. Please try again.';
       } finally {
