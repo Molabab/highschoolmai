@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admissions Management - Admin Panel</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    .header { background: #1e3a8a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 18px; }
+    .header a { color: #fff; text-decoration: none; font-size: 14px; background: #0f172a; padding: 6px 12px; border-radius: 5px; }
+    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+    .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
+    th { background: #1e3a8a; color: #fff; }
+    .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
+    .btn-edit { background: #0284c7; color: #fff; }
+    .btn-save { background: #16a34a; color: #fff; }
+    .btn-close { background: #64748b; color: #fff; }
+    .badge-paid { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .badge-pending { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 15px; }
+    .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 8px; padding: 20px; }
+    .modal-box h3 { margin-top: 0; color: #1e3a8a; }
+    .modal-box label { display: block; font-weight: bold; font-size: 13px; margin-top: 10px; }
+    .modal-box input, .modal-box select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 5px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Admissions &amp; Cash Fee Management</h1>
+    <a href="/admin/dashboard.html">← Back to Admin Dashboard</a>
+  </div>
+
+  <div class="container">
+    <div class="toolbar">
+      <input type="text" id="searchBox" placeholder="Search by OFSS ID / Name / Mobile" style="min-width:260px;" />
+      <select id="streamFilter">
+        <option value="">All Streams</option>
+        <option value="Arts">Arts</option>
+        <option value="Science">Science</option>
+        <option value="Commerce">Commerce</option>
+      </select>
+      <button class="btn btn-edit" onclick="loadAdmissions()">Refresh</button>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>App No</th>
+            <th>OFSS ID</th>
+            <th>Student Name</th>
+            <th>Father Name</th>
+            <th>Mobile</th>
+            <th>Stream</th>
+            <th>Roll No</th>
+            <th>Adm No</th>
+            <th>Fee (Cash)</th>
+            <th>Receipt No</th>
+            <th>Fee Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="admTbody">
+          <tr><td colspan="12" style="text-align:center;">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="editModal" class="modal">
+    <div class="modal-box">
+      <h3>Update Admission / Cash Payment</h3>
+      <form id="editForm">
+        <input type="hidden" id="edit_ofssId" />
+        <div id="edit_studentLabel" style="font-size:13px; color:#475569; margin-bottom:8px;"></div>
+
+        <label>Admission Roll No</label>
+        <input type="text" id="edit_rollNo" placeholder="School Roll Number" />
+
+        <label>Admission Number</label>
+        <input type="text" id="edit_admNo" placeholder="School Admission Number" />
+
+        <label>Receipt No (Cash)</label>
+        <input type="text" id="edit_receiptNo" placeholder="e.g. REC-001" />
+
+        <label>Fee Amount (₹)</label>
+        <input type="number" id="edit_feeAmount" placeholder="e.g. 1200" />
+
+        <label>Fee Status</label>
+        <select id="edit_feeStatus">
+          <option value="Pending">Pending</option>
+          <option value="Paid">Paid</option>
+        </select>
+
+        <label>Admission Status</label>
+        <select id="edit_admStatus">
+          <option value="Submitted">Submitted</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-close" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-save">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    let allAdmissions = [];
+
+    async function loadAdmissions() {
+      const tbody = document.getElementById('admTbody');
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Loading...</td></tr>';
+      try {
+        const res = await fetch('/api/admin/admissions');
+        const data = await res.json();
+        if (!data.success) {
+          tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:red;">${data.message || 'Failed to load'}</td></tr>`;
+          return;
+        }
+        allAdmissions = data.admissions || [];
+        renderTable();
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:red;">Network error</td></tr>';
+      }
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const sf = document.getElementById('streamFilter').value;
+      const rows = allAdmissions.filter(a => {
+        if (sf && a.stream !== sf) return false;
+        if (!q) return true;
+        return String(a.ofssId).toLowerCase().includes(q) ||
+               String(a.studentName).toLowerCase().includes(q) ||
+               String(a.mobile).toLowerCase().includes(q);
+      });
+
+      const tbody = document.getElementById('admTbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">No records found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(a => `
+        <tr>
+          <td>${a.applicationNo || ''}</td>
+          <td><strong>${a.ofssId || ''}</strong></td>
+          <td>${a.studentName || ''}</td>
+          <td>${a.fatherName || ''}</td>
+          <td>${a.mobile || ''}</td>
+          <td>${a.stream || ''}</td>
+          <td>${a.admissionRollNo || '-'}</td>
+          <td>${a.admissionNumber || '-'}</td>
+          <td>${a.feeAmount ? '₹ ' + a.feeAmount : '-'}</td>
+          <td>${a.receiptNo || '-'}</td>
+          <td><span class="${a.feeStatus === 'Paid' ? 'badge-paid' : 'badge-pending'}">${a.feeStatus || 'Pending'}</span></td>
+          <td><button class="btn btn-edit" onclick='openEdit(${JSON.stringify(a.ofssId)})'>Update</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function openEdit(ofssId) {
+      const a = allAdmissions.find(x => String(x.ofssId) === String(ofssId));
+      if (!a) return;
+      document.getElementById('edit_ofssId').value = a.ofssId;
+      document.getElementById('edit_studentLabel').textContent = `${a.studentName} (${a.ofssId}) - ${a.stream}`;
+      document.getElementById('edit_rollNo').value = a.admissionRollNo || '';
+      document.getElementById('edit_admNo').value = a.admissionNumber || '';
+      document.getElementById('edit_receiptNo').value = a.receiptNo || '';
+      document.getElementById('edit_feeAmount').value = a.feeAmount || '';
+      document.getElementById('edit_feeStatus').value = a.feeStatus || 'Pending';
+      document.getElementById('edit_admStatus').value = a.admissionStatus || 'Submitted';
+      document.getElementById('editModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('editModal').style.display = 'none';
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        ofssId: document.getElementById('edit_ofssId').value,
+        admissionRollNo: document.getElementById('edit_rollNo').value.trim(),
+        admissionNumber: document.getElementById('edit_admNo').value.trim(),
+        receiptNo: document.getElementById('edit_receiptNo').value.trim(),
+        feeAmount: document.getElementById('edit_feeAmount').value.trim(),
+        feeStatus: document.getElementById('edit_feeStatus').value,
+        admissionStatus: document.getElementById('edit_admStatus').value
+      };
+
+      const res = await fetch('/api/admin/admissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        closeModal();
+        loadAdmissions();
+      } else {
+        alert(data.message || 'Update failed');
+      }
+    });
+
+    document.getElementById('searchBox').addEventListener('input', renderTable);
+    document.getElementById('streamFilter').addEventListener('change', renderTable);
+    loadAdmissions();
+  </script>
+</body>
+</html>
