@@ -1,26 +1,37 @@
 // File: api/admin/admissions.js
-import { requireAdmin } from '../../lib/admin-auth.js';
-
-export default async function handler(req, res) {
-  const admin = requireAdmin(req, res);
-  if (!admin) return;
-
-  const scriptUrl = process.env.GOOGLE_SCRIPT_URL || process.env.APPS_SCRIPT_URL || process.env.ADMIN_SHEET_API_URL;
-  const secret = process.env.ADMIN_SHEET_API_SECRET;
-
-  if (!scriptUrl || !secret) {
-    return res.status(500).json({ success: false, message: 'Server configuration error' });
-  }
-
+module.exports = async function handler(req, res) {
   try {
+    const scriptUrl =
+      process.env.GOOGLE_SCRIPT_URL ||
+      process.env.APPS_SCRIPT_URL ||
+      process.env.ADMIN_SHEET_API_URL;
+    const secret = process.env.ADMIN_SHEET_API_SECRET;
+
+    if (!scriptUrl || !secret) {
+      return res.status(500).json({
+        success: false,
+        message: 'Vercel Env missing: GOOGLE_SCRIPT_URL या ADMIN_SHEET_API_SECRET नहीं मिला।'
+      });
+    }
+
     if (req.method === 'GET') {
       const session = (req.query && req.query.session) || '';
       const response = await fetch(scriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
         body: JSON.stringify({ action: 'listAdmissions', secret, session })
       });
-      const data = await response.json();
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        return res.status(502).json({
+          success: false,
+          message: 'Apps Script ने JSON नहीं भेजा। Deploy में Access "Anyone" चेक करें।'
+        });
+      }
       return res.status(200).json(data);
     }
 
@@ -32,6 +43,7 @@ export default async function handler(req, res) {
       const response = await fetch(scriptUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        redirect: 'follow',
         body: JSON.stringify({
           action: 'updateAdmission',
           secret,
@@ -47,12 +59,15 @@ export default async function handler(req, res) {
           }
         })
       });
-      const data = await response.json();
-      return res.status(200).json(data);
+      const text = await response.text();
+      return res.status(200).json(JSON.parse(text));
     }
 
     return res.status(405).json({ success: false, message: 'Method not allowed' });
   } catch (err) {
-    return res.status(500).json({ success: false, message: err.message || 'Backend error' });
+    return res.status(500).json({
+      success: false,
+      message: 'API Error: ' + (err.message || 'Unknown error')
+    });
   }
-}
+};
