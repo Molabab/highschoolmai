@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Admission Form - RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    .header { background: #1e3a8a; color: #fff; text-align: center; padding: 16px 12px; }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .container { max-width: 820px; margin: 24px auto; padding: 0 15px 40px; }
+    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    h2 { margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; font-size: 18px; }
+    h3 { color: #0f172a; background: #e0f2fe; padding: 8px 12px; border-radius: 6px; font-size: 15px; margin: 20px 0 12px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 4px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff; }
+    input[readonly] { background: #f1f5f9; color: #475569; }
+    .preview-img { max-height: 90px; margin-top: 6px; border: 1px solid #cbd5e1; padding: 3px; border-radius: 4px; display: none; }
+    .btn { width: 100%; padding: 13px; margin-top: 22px; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; background: #15803d; color: #fff; }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .error-msg { color: #dc2626; font-weight: bold; margin-top: 12px; text-align: center; }
+    .success-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.85);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .success-box {
+      background: #fff; max-width: 460px; width: 100%; border-radius: 12px;
+      padding: 30px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .success-box h2 { color: #15803d; border: none; font-size: 22px; margin-bottom: 10px; }
+    .countdown { font-size: 42px; font-weight: bold; color: #1e3a8a; margin: 12px 0; }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI</h1>
+    <p>Hilsa (Nalanda), Bihar - 801302 | Online Admission Form</p>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h2>Online Admission Form</h2>
+      <form id="admissionForm">
+
+        <h3>1. Basic Details (OFSS Record)</h3>
+        <div class="grid">
+          <div>
+            <label>OFSS Reference No</label>
+            <input type="text" id="ofssId" readonly />
+          </div>
+          <div>
+            <label>Session</label>
+            <input type="text" id="session" readonly />
+          </div>
+          <div>
+            <label>Student Name</label>
+            <input type="text" id="studentName" readonly />
+          </div>
+          <div>
+            <label>Father's Name</label>
+            <input type="text" id="fatherName" readonly />
+          </div>
+          <div>
+            <label>Mother's Name</label>
+            <input type="text" id="motherName" readonly />
+          </div>
+          <div>
+            <label>Date of Birth</label>
+            <input type="date" id="dob" required />
+          </div>
+          <div>
+            <label>Gender *</label>
+            <select id="gender" required>
+              <option value="">-- Select Gender --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Transgender">Transgender</option>
+            </select>
+          </div>
+          <div>
+            <label>Caste Category *</label>
+            <select id="casteCategory" required>
+              <option value="">-- Select Category --</option>
+              <option value="General">General</option>
+              <option value="BC-I">BC-I (EBC)</option>
+              <option value="BC-II">BC-II (BC)</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+            </select>
+          </div>
+          <div>
+            <label>Mobile Number *</label>
+            <input type="tel" id="mobile" readonly />
+          </div>
+          <div>
+            <label>Email ID</label>
+            <input type="email" id="email" placeholder="example@gmail.com" />
+          </div>
+          <div class="full">
+            <label>Full Address (Village, Post, PS, District, State, Pincode) *</label>
+            <textarea id="address" rows="2" required placeholder="Village, Post Office, Police Station, District, State - Pincode"></textarea>
+          </div>
+        </div>
+
+        <h3>2. Class 10th Details (Education Background)</h3>
+        <div class="grid">
+          <div class="full">
+            <label>Previous School Name *</label>
+            <input type="text" id="tenthSchool" required placeholder="10th School Name" />
+          </div>
+          <div>
+            <label>Board Name *</label>
+            <input type="text" id="tenthBoard" value="BSEB" required />
+          </div>
+          <div>
+            <label>10th Roll Number *</label>
+            <input type="text" id="tenthRollNo" required placeholder="Roll Number" />
+          </div>
+          <div>
+            <label>Passing Year *</label>
+            <input type="number" id="tenthPassingYear" value="2026" required />
+          </div>
+          <div>
+            <label>Result *</label>
+            <select id="tenthResult" required>
+              <option value="Pass">Pass</option>
+              <option value="Promoted">Promoted</option>
+            </select>
+          </div>
+          <div>
+            <label>Total Marks *</label>
+            <input type="number" id="tenthTotalMarks" value="500" required />
+          </div>
+          <div>
+            <label>Obtained Marks *</label>
+            <input type="number" id="tenthObtainedMarks" required placeholder="e.g. 385" />
+          </div>
+          <div class="full">
+            <label>Percentage (%) (Auto Calculated)</label>
+            <input type="text" id="tenthPercentage" readonly placeholder="0.00%" />
+          </div>
+        </div>
+
+        <h3>3. Stream & Subject Selection</h3>
+        <div class="grid">
+          <div class="full">
+            <label>Stream *</label>
+            <select id="stream" required>
+              <option value="">-- Select Stream --</option>
+              <option value="Arts">Arts</option>
+              <option value="Science">Science</option>
+              <option value="Commerce">Commerce</option>
+            </select>
+          </div>
+          <div>
+            <label>Compulsory 1 (MIL) *</label>
+            <select id="compulsory1" required>
+              <option value="Hindi">Hindi</option>
+              <option value="English">English</option>
+              <option value="Urdu">Urdu</option>
+            </select>
+          </div>
+          <div>
+            <label>Compulsory 2 (SIL) *</label>
+            <select id="compulsory2" required>
+              <option value="English">English</option>
+              <option value="Hindi">Hindi</option>
+              <option value="Sanskrit">Sanskrit</option>
+              <option value="Urdu">Urdu</option>
+            </select>
+          </div>
+          <div>
+            <label>Elective 1 *</label>
+            <select id="elective1" required></select>
+          </div>
+          <div>
+            <label>Elective 2 *</label>
+            <select id="elective2" required></select>
+          </div>
+          <div>
+            <label>Elective 3 *</label>
+            <select id="elective3" required></select>
+          </div>
+          <div>
+            <label>Additional Subject (Optional)</label>
+            <select id="additionalSubject">
+              <option value="">-- None --</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>4. Photo & Signature Upload (Google Sheet Base64)</h3>
+        <div class="grid">
+          <div>
+            <label>Student Photo (JPG, Auto-compressed) *</label>
+            <input type="file" id="photoInput" accept="image/jpeg,image/jpg,image/png" required />
+            <img id="photoPreview" class="preview-img" alt="Photo Preview" />
+          </div>
+          <div>
+            <label>Student Signature (JPG, Auto-compressed) *</label>
+            <input type="file" id="signInput" accept="image/jpeg,image/jpg,image/png" required />
+            <img id="signPreview" class="preview-img" alt="Signature Preview" />
+          </div>
+        </div>
+
+        <div id="formError" class="error-msg"></div>
+        <button type="submit" id="submitBtn" class="btn">Submit Admission Form</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 10 SECONDS COUNTDOWN OVERLAY -->
+  <div id="successOverlay" class="success-overlay">
+    <div class="success-box">
+      <h2>Success!</h2>
+      <p style="font-size:16px; font-weight:bold; color:#0f172a;">Your Admission Form has been Submitted Successfully.</p>
+      <p id="appNoDisplay" style="color:#1e3a8a; font-weight:bold;"></p>
+      <p style="font-size:14px; color:#475569;">Redirecting to Dashboard in...</p>
+      <div id="countdownTimer" class="countdown">10</div>
+      <p style="font-size:12px; color:#64748b;">कृपया पेज बंद न करें...</p>
+    </div>
+  </div>
+
+  <script>
+    const studentData = JSON.parse(sessionStorage.getItem('ofss_student') || 'null');
+    if (!studentData) {
+      alert('कृपया पहले Login करें।');
+      window.location.href = '/student/login.html';
+    }
+    if (sessionStorage.getItem('ofss_submitted') === '1') {
+      window.location.href = '/student/login.html';
+    }
+
+    // Fill OFSS details
+    document.getElementById('ofssId').value = studentData.ofssId || '';
+    document.getElementById('session').value = studentData.session || '';
+    document.getElementById('studentName').value = studentData.studentName || '';
+    document.getElementById('fatherName').value = studentData.fatherName || '';
+    document.getElementById('motherName').value = studentData.motherName || '';
+    document.getElementById('dob').value = studentData.dob || '';
+    document.getElementById('mobile').value = studentData.mobile || '';
+
+    // Auto Percentage Calculation
+    const totalEl = document.getElementById('tenthTotalMarks');
+    const obtEl = document.getElementById('tenthObtainedMarks');
+    const pctEl = document.getElementById('tenthPercentage');
+
+    function calcPct() {
+      const t = parseFloat(totalEl.value) || 0;
+      const o = parseFloat(obtEl.value) || 0;
+      if (t > 0 && o >= 0) {
+        pctEl.value = ((o / t) * 100).toFixed(2) + '%';
+      } else {
+        pctEl.value = '';
+      }
+    }
+    totalEl.addEventListener('input', calcPct);
+    obtEl.addEventListener('input', calcPct);
+
+    // Subject Lists per Stream (Change here if needed)
+    const subjectMap = {
+      Arts: ['History', 'Political Science', 'Geography', 'Economics', 'Sociology', 'Psychology', 'Home Science', 'Music', 'Philosophy'],
+      Science: ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Computer Science', 'Agriculture'],
+      Commerce: ['Accountancy', 'Business Studies', 'Entrepreneurship', 'Economics']
+    };
+
+    const streamEl = document.getElementById('stream');
+    function loadSubjects() {
+      const list = subjectMap[streamEl.value] || [];
+      ['elective1', 'elective2', 'elective3'].forEach(id => {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="">-- Select Subject --</option>' + list.map(s => `<option value="${s}">${s}</option>`).join('');
+      });
+      const addSel = document.getElementById('additionalSubject');
+      addSel.innerHTML = '<option value="">-- None --</option>' + list.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+    streamEl.addEventListener('change', loadSubjects);
+
+    // Auto-Compress Image to Base64 (Fits safely inside Google Sheet 50,000 char cell limit)
+    let photoBase64 = '';
+    let signBase64 = '';
+
+    function compressImage(file, maxWidth, maxHeight, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round(h * (maxWidth / w)); w = maxWidth; }
+          if (h > maxHeight) { w = Math.round(w * (maxHeight / h)); h = maxHeight; }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('photoInput').addEventListener('change', function() {
+      if (!this.files[0]) return;
+      compressImage(this.files[0], 220, 260, 0.55, (dataUrl) => {
+        photoBase64 = dataUrl;
+        const p = document.getElementById('photoPreview');
+        p.src = dataUrl;
+        p.style.display = 'block';
+      });
+    });
+
+    document.getElementById('signInput').addEventListener('change', function() {
+      if (!this.files[0]) return;
+      compressImage(this.files[0], 220, 90, 0.5, (dataUrl) => {
+        signBase64 = dataUrl;
+        const p = document.getElementById('signPreview');
+        p.src = dataUrl;
+        p.style.display = 'block';
+      });
+    });
+
+    // Submit Admission
+    document.getElementById('admissionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('formError');
+      const btn = document.getElementById('submitBtn');
+      errEl.textContent = '';
+
+      const e1 = document.getElementById('elective1').value;
+      const e2 = document.getElementById('elective2').value;
+      const e3 = document.getElementById('elective3').value;
+      if (new Set([e1, e2, e3]).size !== 3) {
+        errEl.textContent = 'तीनों Elective Subjects अलग-अलग होने चाहिए!';
+        return;
+      }
+      if (!photoBase64 || !signBase64) {
+        errEl.textContent = 'कृपया Photo और Signature दोनों Upload करें!';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting... Please wait';
+
+      const payload = {
+        action: 'submitAdmission',
+        data: {
+          ofssId: document.getElementById('ofssId').value.trim(),
+          session: document.getElementById('session').value.trim(),
+          studentName: document.getElementById('studentName').value.trim(),
+          fatherName: document.getElementById('fatherName').value.trim(),
+          motherName: document.getElementById('motherName').value.trim(),
+          dob: document.getElementById('dob').value,
+          gender: document.getElementById('gender').value,
+          casteCategory: document.getElementById('casteCategory').value,
+          mobile: document.getElementById('mobile').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          address: document.getElementById('address').value.trim(),
+          tenthSchool: document.getElementById('tenthSchool').value.trim(),
+          tenthBoard: document.getElementById('tenthBoard').value.trim(),
+          tenthRollNo: document.getElementById('tenthRollNo').value.trim(),
+          tenthPassingYear: document.getElementById('tenthPassingYear').value.trim(),
+          tenthTotalMarks: document.getElementById('tenthTotalMarks').value.trim(),
+          tenthObtainedMarks: document.getElementById('tenthObtainedMarks').value.trim(),
+          tenthPercentage: document.getElementById('tenthPercentage').value.trim(),
+          tenthResult: document.getElementById('tenthResult').value,
+          stream: document.getElementById('stream').value,
+          compulsory1: document.getElementById('compulsory1').value,
+          compulsory2: document.getElementById('compulsory2').value,
+          elective1: e1,
+          elective2: e2,
+          elective3: e3,
+          additionalSubject: document.getElementById('additionalSubject').value,
+          photoBase64,
+          signatureBase64
+        }
+      };
+
+      try {
+        const res = await fetch('/api/student/admission', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          errEl.textContent = data.message || 'Submission failed. Please try again.';
+          btn.disabled = false;
+          btn.textContent = 'Submit Admission Form';
+          return;
+        }
+
+        // Save submitted state & start 10-second countdown
+        sessionStorage.setItem('ofss_submitted', '1');
+        document.getElementById('appNoDisplay').textContent = 'Application No: ' + (data.applicationNo || '');
+        document.getElementById('successOverlay').style.display = 'flex';
+
+        let sec = 10;
+        const timerEl = document.getElementById('countdownTimer');
+        const interval = setInterval(() => {
+          sec--;
+          timerEl.textContent = sec;
+          if (sec <= 0) {
+            clearInterval(interval);
+            window.location.href = '/student/login.html';
+          }
+        }, 1000);
+
+      } catch (err) {
+        errEl.textContent = 'Network/Server error. Please try again.';
+        btn.disabled = false;
+        btn.textContent = 'Submit Admission Form';
+      }
+    });
+  </script>
+</body>
+</html>

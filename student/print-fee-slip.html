@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fee Slip - RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #e2e8f0; color: #000; }
+    .no-print { text-align: center; padding: 14px; background: #1e3a8a; }
+    .no-print button, .no-print a {
+      padding: 10px 20px; margin: 0 6px; border: none; border-radius: 5px;
+      font-size: 14px; font-weight: bold; cursor: pointer; text-decoration: none;
+    }
+    .btn-print { background: #16a34a; color: #fff; }
+    .btn-back { background: #fff; color: #1e3a8a; }
+    .page {
+      width: 210mm; min-height: 297mm; margin: 16px auto; background: #fff;
+      padding: 10mm; box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+    }
+    .slip {
+      border: 2px solid #000; padding: 12px 16px; margin-bottom: 10mm;
+    }
+    .cut-line {
+      border-top: 2px dashed #000; margin: 8mm 0; text-align: center; position: relative;
+    }
+    .cut-line span {
+      background: #fff; padding: 0 10px; position: relative; top: -10px; font-size: 11px; font-weight: bold;
+    }
+    .slip-header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; }
+    .slip-header h1 { margin: 0; font-size: 18px; }
+    .slip-header p { margin: 2px 0 0; font-size: 12px; }
+    .copy-badge {
+      display: inline-block; background: #000; color: #fff; padding: 3px 12px;
+      font-size: 12px; font-weight: bold; margin-top: 4px; letter-spacing: 0.5px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px; }
+    th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+    th { background: #f1f5f9; width: 22%; }
+    .blank { display: inline-block; border-bottom: 1px solid #000; min-width: 140px; height: 16px; }
+    .sign-row { display: flex; justify-content: space-between; margin-top: 28px; font-size: 12px; font-weight: bold; }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none; }
+      .page { margin: 0; box-shadow: none; width: auto; min-height: auto; padding: 8mm; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="no-print">
+    <button class="btn-print" onclick="window.print()">Print Fee Slip (Student + School Copy)</button>
+    <a class="btn-back" href="/student/login.html">Back to Dashboard</a>
+  </div>
+
+  <div class="page">
+
+    <!-- ==================== STUDENT COPY (TOP) ==================== -->
+    <div class="slip">
+      <div class="slip-header">
+        <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI</h1>
+        <p>Hilsa (Nalanda), Bihar - 801302</p>
+        <div class="copy-badge">ADMISSION FEE SLIP – STUDENT COPY</div>
+      </div>
+
+      <table>
+        <tr>
+          <th>Student Name</th><td id="sc_studentName" style="font-weight:bold;"></td>
+          <th>OFSS ID</th><td id="sc_ofssId" style="font-weight:bold;"></td>
+        </tr>
+        <tr>
+          <th>Father's Name</th><td id="sc_fatherName"></td>
+          <th>Mobile No</th><td id="sc_mobile"></td>
+        </tr>
+        <tr>
+          <th>Session</th><td id="sc_session"></td>
+          <th>Stream / Category</th><td><span id="sc_stream"></span> / <span id="sc_category"></span></td>
+        </tr>
+        <tr>
+          <th>Payment Mode</th><td><strong>Cash</strong></td>
+          <th>Fee Amount</th><td id="sc_feeAmount"></td>
+        </tr>
+        <tr>
+          <th>Receipt No</th><td id="sc_receiptNo"></td>
+          <th>Payment Status</th><td id="sc_feeStatus"></td>
+        </tr>
+        <tr>
+          <th>Roll Number</th><td><span class="blank"></span></td>
+          <th>Admission No</th><td><span class="blank"></span></td>
+        </tr>
+      </table>
+
+      <div class="sign-row">
+        <div>Student Signature</div>
+        <div>Receiver Signature & School Stamp</div>
+      </div>
+    </div>
+
+    <div class="cut-line"><span>✂ CUT HERE ✂</span></div>
+
+    <!-- ==================== SCHOOL COPY (BOTTOM) ==================== -->
+    <div class="slip">
+      <div class="slip-header">
+        <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI</h1>
+        <p>Hilsa (Nalanda), Bihar - 801302</p>
+        <div class="copy-badge">ADMISSION FEE SLIP – SCHOOL COPY</div>
+      </div>
+
+      <table>
+        <tr>
+          <th>Student Name</th><td id="sh_studentName" style="font-weight:bold;"></td>
+          <th>OFSS ID</th><td id="sh_ofssId" style="font-weight:bold;"></td>
+        </tr>
+        <tr>
+          <th>Father's Name</th><td id="sh_fatherName"></td>
+          <th>Mobile No</th><td id="sh_mobile"></td>
+        </tr>
+        <tr>
+          <th>Session</th><td id="sh_session"></td>
+          <th>Stream / Category</th><td><span id="sh_stream"></span> / <span id="sh_category"></span></td>
+        </tr>
+        <tr>
+          <th>Payment Mode</th><td><strong>Cash</strong></td>
+          <th>Fee Amount</th><td id="sh_feeAmount"></td>
+        </tr>
+        <tr>
+          <th>Receipt No</th><td id="sh_receiptNo"></td>
+          <th>Payment Status</th><td id="sh_feeStatus"></td>
+        </tr>
+        <tr>
+          <th>Roll Number</th><td><span class="blank"></span></td>
+          <th>Admission No</th><td><span class="blank"></span></td>
+        </tr>
+      </table>
+
+      <div class="sign-row">
+        <div>Student Signature</div>
+        <div>Receiver Signature & School Stamp</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const d = JSON.parse(sessionStorage.getItem('ofss_admission') || 'null');
+    if (!d) {
+      alert('Fee Slip data not found. कृपया दोबारा Login करें।');
+      window.location.href = '/student/login.html';
+    } else {
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val || '-'; };
+
+      // Student Copy (sc_)
+      set('sc_studentName', d.studentName);
+      set('sc_ofssId', d.ofssId);
+      set('sc_fatherName', d.fatherName);
+      set('sc_mobile', d.mobile);
+      set('sc_session', d.session);
+      set('sc_stream', d.stream);
+      set('sc_category', d.casteCategory);
+      set('sc_feeAmount', d.feeAmount ? '₹ ' + d.feeAmount : 'As per School Fee');
+      set('sc_receiptNo', d.receiptNo || '');
+      set('sc_feeStatus', d.feeStatus || 'Pending');
+
+      // School Copy (sh_)
+      set('sh_studentName', d.studentName);
+      set('sh_ofssId', d.ofssId);
+      set('sh_fatherName', d.fatherName);
+      set('sh_mobile', d.mobile);
+      set('sh_session', d.session);
+      set('sh_stream', d.stream);
+      set('sh_category', d.casteCategory);
+      set('sh_feeAmount', d.feeAmount ? '₹ ' + d.feeAmount : 'As per School Fee');
+      set('sh_receiptNo', d.receiptNo || '');
+      set('sh_feeStatus', d.feeStatus || 'Pending');
+    }
+  </script>
+</body>
+</html>
