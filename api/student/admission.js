@@ -1,0 +1,31 @@
+// File: api/student/admission.js
+export default async function handler(req, res) {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ success: false, message: 'Method not allowed' });
+  }
+
+  const scriptUrl = process.env.GOOGLE_SCRIPT_URL || process.env.APPS_SCRIPT_URL || process.env.ADMIN_SHEET_API_URL;
+  if (!scriptUrl) {
+    return res.status(500).json({ success: false, message: 'Server configuration error: Apps Script URL missing' });
+  }
+
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const allowedActions = ['studentLogin', 'getAdmissionStatus', 'submitAdmission'];
+
+    if (!allowedActions.includes(body.action)) {
+      return res.status(400).json({ success: false, message: 'Invalid action' });
+    }
+
+    const response = await fetch(scriptUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message || 'Backend connection error' });
+  }
+}
