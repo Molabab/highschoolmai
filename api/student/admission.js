@@ -18,10 +18,20 @@ export default async function handler(req, res) {
     }
 
     const response = await fetch(scriptUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    });
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  redirect: 'follow',
+  body: JSON.stringify(body)
+});
+const text = await response.text();
+let data;
+try {
+  data = JSON.parse(text);
+} catch {
+  return res.status(502).json({ success: false, message: 'Apps Script did not return JSON. Check deployment access (Anyone).' });
+}
+return res.status(200).json(data);
+
 
     const data = await response.json();
     return res.status(200).json(data);
