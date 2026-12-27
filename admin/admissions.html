@@ -3,220 +3,640 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admissions Management - Admin Panel</title>
+  <title>OFSS Admin Admissions Portal | RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+
+  <!-- Google Fonts: Inter & Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 24px -6px rgba(15, 23, 42, 0.08)',
+            card: '0 10px 30px -10px rgba(79, 70, 229, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; }
-    .header { background: #1e3a8a; color: #fff; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
-    .header h1 { margin: 0; font-size: 18px; }
-    .header a { color: #fff; text-decoration: none; font-size: 14px; background: #0f172a; padding: 6px 12px; border-radius: 5px; }
-    .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
-    .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .toolbar input, .toolbar select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-    th, td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; }
-    th { background: #1e3a8a; color: #fff; }
-    .btn { padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: bold; }
-    .btn-edit { background: #0284c7; color: #fff; }
-    .btn-save { background: #16a34a; color: #fff; }
-    .btn-close { background: #64748b; color: #fff; }
-    .badge-paid { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
-    .badge-pending { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 15px; }
-    .modal-box { background: #fff; width: 100%; max-width: 460px; border-radius: 8px; padding: 20px; }
-    .modal-box h3 { margin-top: 0; color: #1e3a8a; }
-    .modal-box label { display: block; font-weight: bold; font-size: 13px; margin-top: 10px; }
-    .modal-box input, .modal-box select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 5px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal { animation: fadeSlideIn 0.22s ease-out forwards; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-toast { animation: toastIn 0.25s ease-out forwards; }
   </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-  <div class="header">
-    <h1>Admissions &amp; Cash Fee Management</h1>
-    <a href="/admin/dashboard.html">← Back to Admin Dashboard</a>
-  </div>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-[60] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
 
-  <div class="container">
-    <div class="toolbar">
-      <input type="text" id="searchBox" placeholder="Search by OFSS ID / Name / Mobile" style="min-width:260px;" />
-      <select id="streamFilter">
-        <option value="">All Streams</option>
-        <option value="Arts">Arts</option>
-        <option value="Science">Science</option>
-        <option value="Commerce">Commerce</option>
-      </select>
-      <button class="btn btn-edit" onclick="loadAdmissions()">Refresh</button>
+  <!-- Top Header / Navigation -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-lg shadow-indigo-200 shrink-0">
+            <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                RAJKIYEKRIT +2 HIGH SCHOOL MAI
+              </h1>
+              <span id="connectionBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                Connecting...
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+              Hilsa (Nalanda), Bihar - 801302 &bull; छात्र नामांकन और शुल्क प्रबंधन प्रणाली
+            </p>
+          </div>
+        </div>
+
+        <!-- Back, Session Dropdown & Refresh -->
+        <div class="flex items-center gap-2.5 w-full md:w-auto flex-wrap sm:flex-nowrap">
+          <a
+            href="/admin/dashboard.html"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition shrink-0"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </a>
+
+          <div class="relative flex-1 md:flex-none">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <select
+              id="sessionSelect"
+              aria-label="Filter by Session"
+              class="w-full md:w-44 pl-9 pr-8 py-2.5 bg-slate-50 hover:bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition cursor-pointer appearance-none"
+            >
+              <option value="">All Sessions</option>
+              <option value="2024-2026">2024-2026</option>
+              <option value="2025-2027">2025-2027</option>
+              <option value="2026-2028">2026-2028</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <button
+            id="refreshBtn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition cursor-pointer shrink-0"
+          >
+            <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Error Banner (Shown only if API fails) -->
+    <div id="errorBanner" class="hidden rounded-2xl bg-rose-50 border border-rose-200/90 p-4 shadow-sm flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-rose-100 text-rose-700 shrink-0 mt-0.5">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-rose-900">API Connection Error</h2>
+          <p id="errorBannerText" class="text-xs sm:text-sm text-rose-800/90 mt-1"></p>
+        </div>
+      </div>
+      <button id="closeErrorBanner" type="button" class="p-1.5 rounded-lg text-rose-700 hover:bg-rose-100 transition cursor-pointer shrink-0">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
     </div>
 
-    <div style="overflow-x:auto;">
-      <table>
-        <thead>
-          <tr>
-            <th>App No</th>
-            <th>OFSS ID</th>
-            <th>Student Name</th>
-            <th>Father Name</th>
-            <th>Mobile</th>
-            <th>Stream</th>
-            <th>Roll No</th>
-            <th>Adm No</th>
-            <th>Fee (Cash)</th>
-            <th>Receipt No</th>
-            <th>Fee Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="admTbody">
-          <tr><td colspan="12" style="text-align:center;">Loading...</td></tr>
-        </tbody>
-      </table>
+    <!-- Summary KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 p-5 shadow-soft hover:shadow-card transition duration-200">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Admissions</p>
+            <p class="text-xs text-slate-400 font-medium mt-0.5">कुल नामांकन</p>
+            <h3 id="kpiTotal" class="text-3xl font-extrabold text-slate-900 mt-3 tabular-nums">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs text-slate-500 font-medium">
+          <i data-lucide="layers" class="w-3.5 h-3.5 mr-1.5 text-indigo-500"></i>
+          <span>सभी रिकॉर्ड (All records)</span>
+        </div>
+      </div>
+
+      <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 p-5 shadow-soft hover:shadow-card transition duration-200">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Paid Fee Count</p>
+            <p class="text-xs text-slate-400 font-medium mt-0.5">शुल्क जमा (Paid)</p>
+            <h3 id="kpiPaid" class="text-3xl font-extrabold text-emerald-700 mt-3 tabular-nums">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs text-slate-500 font-medium">
+          <i data-lucide="badge-check" class="w-3.5 h-3.5 mr-1.5 text-emerald-500"></i>
+          <span id="kpiPaidPct">0% भुगतान पूर्ण</span>
+        </div>
+      </div>
+
+      <div class="relative overflow-hidden rounded-2xl bg-white border border-slate-200/80 p-5 shadow-soft hover:shadow-card transition duration-200">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-amber-600">Pending Fee Count</p>
+            <p class="text-xs text-slate-400 font-medium mt-0.5">बकाया शुल्क (Pending)</p>
+            <h3 id="kpiPending" class="text-3xl font-extrabold text-amber-600 mt-3 tabular-nums">0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <i data-lucide="clock" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center text-xs text-slate-500 font-medium">
+          <i data-lucide="alert-circle" class="w-3.5 h-3.5 mr-1.5 text-amber-500"></i>
+          <span>शुल्क अपडेट करना बाकी है</span>
+        </div>
+      </div>
+
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-700 text-white p-5 shadow-lg shadow-indigo-200">
+        <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="flex items-start justify-between relative z-10">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-indigo-100">Total Fee Collected</p>
+            <p class="text-xs text-indigo-200 font-medium mt-0.5">कुल प्राप्त राशि (₹)</p>
+            <h3 id="kpiCollected" class="text-2xl sm:text-3xl font-extrabold text-white mt-3 tabular-nums">₹0</h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-white/15 text-white flex items-center justify-center shrink-0 backdrop-blur-sm">
+            <i data-lucide="indian-rupee" class="w-6 h-6"></i>
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-white/15 flex items-center text-xs text-indigo-100 font-medium relative z-10">
+          <i data-lucide="banknote" class="w-3.5 h-3.5 mr-1.5"></i>
+          <span>भुगतान मोड: Cash (नकद)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-soft space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="relative flex-1 max-w-xl">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="OFSS ID, Name, Mobile, Roll No, Admission No या Receipt No से खोजें..."
+            class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 transition"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition cursor-pointer">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-2">
+          <i data-lucide="filter" class="w-4 h-4 text-indigo-500"></i>
+          <span>दिखाए जा रहे रिकॉर्ड: <strong id="visibleCount" class="text-slate-900">0</strong> / <span id="totalCountText">0</span></span>
+        </div>
+      </div>
+
+      <div class="flex flex-col md:flex-row md:items-center gap-4 pt-3 border-t border-slate-100">
+        <!-- Fee Status Pills -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Fee Status:</span>
+          <button type="button" data-fee-filter="All" class="fee-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">All</button>
+          <button type="button" data-fee-filter="Paid" class="fee-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Paid</button>
+          <button type="button" data-fee-filter="Pending" class="fee-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Pending</button>
+        </div>
+
+        <div class="hidden md:block w-px h-5 bg-slate-200"></div>
+
+        <!-- Stream Pills -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Stream:</span>
+          <button type="button" data-stream-filter="All" class="stream-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">All</button>
+          <button type="button" data-stream-filter="Arts" class="stream-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Arts</button>
+          <button type="button" data-stream-filter="Science" class="stream-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Science</button>
+          <button type="button" data-stream-filter="Commerce" class="stream-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Commerce</button>
+        </div>
+
+        <div class="hidden md:block w-px h-5 bg-slate-200"></div>
+
+        <!-- Admission Status Pills -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Status:</span>
+          <button type="button" data-adm-filter="All" class="adm-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">All</button>
+          <button type="button" data-adm-filter="Submitted" class="adm-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Submitted</button>
+          <button type="button" data-adm-filter="Confirmed" class="adm-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Confirmed</button>
+          <button type="button" data-adm-filter="Rejected" class="adm-pill px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border">Rejected</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data Table Section -->
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-soft overflow-hidden">
+      <div id="loadingState" class="hidden py-16 px-4 flex flex-col items-center justify-center text-center">
+        <div class="w-10 h-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+        <p class="text-sm font-semibold text-slate-700">डेटा लोड हो रहा है... (Loading Admissions)</p>
+      </div>
+
+      <div id="tableWrapper" class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse min-w-[1060px]">
+          <thead>
+            <tr class="bg-slate-50/90 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <th class="py-3.5 px-4">OFSS ID</th>
+              <th class="py-3.5 px-4">Student Details</th>
+              <th class="py-3.5 px-3">Stream</th>
+              <th class="py-3.5 px-3">Roll No</th>
+              <th class="py-3.5 px-3">Adm No</th>
+              <th class="py-3.5 px-3">Receipt No</th>
+              <th class="py-3.5 px-3 text-right">Fee (₹)</th>
+              <th class="py-3.5 px-3 text-center">Fee Status</th>
+              <th class="py-3.5 px-3 text-center">Status</th>
+              <th class="py-3.5 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="admissionsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden py-16 px-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="search-x" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-800">कोई रिकॉर्ड नहीं मिला</h3>
+        <p class="text-sm text-slate-500 mt-1">कृपया दूसरा शब्द खोजें या फ़िल्टर रीसेट करें।</p>
+        <button id="resetFiltersBtn" type="button" class="mt-5 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          Reset All Filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>RAJKIYEKRIT +2 HIGH SCHOOL MAI &bull; Admin Admissions Portal</p>
+      <p>सभी राशियाँ भारतीय रुपये (₹) में हैं &bull; Payment Mode: Cash</p>
     </div>
-  </div>
+  </footer>
 
-  <!-- EDIT MODAL -->
-  <div id="editModal" class="modal">
-    <div class="modal-box">
-      <h3>Update Admission / Cash Payment</h3>
-      <form id="editForm">
-        <input type="hidden" id="edit_ofssId" />
-        <div id="edit_studentLabel" style="font-size:13px; color:#475569; margin-bottom:8px;"></div>
+  <!-- Interactive Update Modal -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="animate-modal bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+            <i data-lucide="file-pen-line" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-bold leading-tight">Update Admission &amp; Cash Fee</h2>
+            <p id="editSubtitle" class="text-xs text-indigo-100">छात्र नामांकन और शुल्क जानकारी अपडेट करें</p>
+          </div>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-        <label>Admission Roll No</label>
-        <input type="text" id="edit_rollNo" placeholder="School Roll Number" />
+      <form id="editForm" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <div>
+          <label for="editOfssId" class="block text-xs font-bold text-slate-600 mb-1.5">OFSS ID (Read-only)</label>
+          <input id="editOfssId" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 font-mono text-sm font-semibold cursor-not-allowed" />
+        </div>
 
-        <label>Admission Number</label>
-        <input type="text" id="edit_admNo" placeholder="School Admission Number" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editRollNo" class="block text-xs font-bold text-slate-700 mb-1.5">Admission Roll No</label>
+            <input id="editRollNo" type="text" placeholder="School Roll No" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="editAdmissionNo" class="block text-xs font-bold text-slate-700 mb-1.5">Admission Number</label>
+            <input id="editAdmissionNo" type="text" placeholder="School Adm No" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+        </div>
 
-        <label>Receipt No (Cash)</label>
-        <input type="text" id="edit_receiptNo" placeholder="e.g. REC-001" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editReceiptNo" class="block text-xs font-bold text-slate-700 mb-1.5">Receipt No (Cash)</label>
+            <input id="editReceiptNo" type="text" placeholder="e.g. RCPT-001" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label for="editFeeAmount" class="block text-xs font-bold text-slate-700 mb-1.5">Fee Amount (₹)</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+              <input id="editFeeAmount" type="number" min="0" step="1" placeholder="0" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500" />
+            </div>
+          </div>
+        </div>
 
-        <label>Fee Amount (₹)</label>
-        <input type="number" id="edit_feeAmount" placeholder="e.g. 1200" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editFeeStatus" class="block text-xs font-bold text-slate-700 mb-1.5">Fee Status</label>
+            <select id="editFeeStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+              <option value="Pending">Pending (बकाया)</option>
+              <option value="Paid">Paid (जमा)</option>
+            </select>
+          </div>
+          <div>
+            <label for="editAdmissionStatus" class="block text-xs font-bold text-slate-700 mb-1.5">Admission Status</label>
+            <select id="editAdmissionStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+              <option value="Submitted">Submitted</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
 
-        <label>Fee Status</label>
-        <select id="edit_feeStatus">
-          <option value="Pending">Pending</option>
-          <option value="Paid">Paid</option>
-        </select>
-
-        <label>Admission Status</label>
-        <select id="edit_admStatus">
-          <option value="Submitted">Submitted</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Rejected">Rejected</option>
-        </select>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-close" onclick="closeModal()">Cancel</button>
-          <button type="submit" class="btn btn-save">Save Changes</button>
+        <div class="pt-4 mt-2 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button id="cancelModalBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition cursor-pointer">Cancel</button>
+          <button id="saveModalBtn" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer min-w-[140px]">
+            <span id="saveBtnSpinner" class="hidden w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            <i id="saveBtnIcon" data-lucide="save" class="w-4 h-4"></i>
+            <span id="saveBtnText">Save Changes</span>
+          </button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    let allAdmissions = [];
+    let admissions = [];
+    let activeFeeFilter = 'All';
+    let activeStreamFilter = 'All';
+    let activeAdmFilter = 'All';
+    let searchQuery = '';
 
-    async function loadAdmissions() {
-      const tbody = document.getElementById('admTbody');
-      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">Loading...</td></tr>';
+    const sessionSelect = document.getElementById('sessionSelect');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const connectionBadge = document.getElementById('connectionBadge');
+    const errorBanner = document.getElementById('errorBanner');
+    const errorBannerText = document.getElementById('errorBannerText');
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const totalCountTextEl = document.getElementById('totalCountText');
+
+    const loadingState = document.getElementById('loadingState');
+    const tableWrapper = document.getElementById('tableWrapper');
+    const tableBody = document.getElementById('admissionsTableBody');
+    const emptyState = document.getElementById('emptyState');
+
+    const editModal = document.getElementById('editModal');
+    const editForm = document.getElementById('editForm');
+
+    function formatINR(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
+    function escapeHtml(v) {
+      if (v === null || v === undefined) return '';
+      return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `animate-toast pointer-events-auto flex items-start gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium ${colors[type] || colors.success}`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-triangle' : 'check-circle-2'}" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ nodes: [toast] });
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 250); }, 3500);
+    }
+
+    function setLoading(loading) {
+      loadingState.classList.toggle('hidden', !loading);
+      if (loading) { tableWrapper.classList.add('hidden'); emptyState.classList.add('hidden'); }
+      refreshIcon.classList.toggle('animate-spin', loading);
+      refreshBtn.disabled = loading;
+    }
+
+    function syncFilterPills() {
+      const setPills = (sel, attr, active) => {
+        document.querySelectorAll(sel).forEach(btn => {
+          const on = btn.dataset[attr] === active;
+          btn.className = on
+            ? `${sel.slice(1)} px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border bg-indigo-600 text-white border-indigo-600 shadow-sm`
+            : `${sel.slice(1)} px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100`;
+        });
+      };
+      setPills('.fee-pill', 'feeFilter', activeFeeFilter);
+      setPills('.stream-pill', 'streamFilter', activeStreamFilter);
+      setPills('.adm-pill', 'admFilter', activeAdmFilter);
+    }
+
+    async function fetchAdmissions() {
+      const session = sessionSelect.value || '';
+      setLoading(true);
+      errorBanner.classList.add('hidden');
+
       try {
-        const res = await fetch('/api/admin/admissions');
-        const data = await res.json();
-        if (!data.success) {
-          tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;color:red;">${data.message || 'Failed to load'}</td></tr>`;
-          return;
+        const url = `/api/admin/admissions${session ? '?session=' + encodeURIComponent(session) : ''}`;
+        const response = await fetch(url, { method: 'GET' });
+        const json = await response.json();
+        if (!response.ok || json.success === false) {
+          throw new Error(json.message || `HTTP ${response.status}`);
         }
-        allAdmissions = data.admissions || [];
-        renderTable();
-      } catch (e) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:red;">Network error</td></tr>';
+        admissions = Array.isArray(json.admissions) ? json.admissions : (Array.isArray(json.data) ? json.data : []);
+        connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        connectionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Live Connected';
+      } catch (err) {
+        admissions = [];
+        connectionBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        connectionBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Error';
+        errorBannerText.textContent = err.message || 'API से कनेक्ट नहीं हो पाया।';
+        errorBanner.classList.remove('hidden');
+      } finally {
+        setLoading(false);
+        renderAll();
       }
+    }
+
+    function renderKPIs() {
+      const total = admissions.length;
+      const paidRows = admissions.filter(r => String(r.feeStatus).toLowerCase() === 'paid');
+      const paidCount = paidRows.length;
+      const pendingCount = total - paidCount;
+      const collected = paidRows.reduce((s, r) => s + (Number(r.feeAmount) || 0), 0);
+
+      document.getElementById('kpiTotal').textContent = total.toLocaleString('en-IN');
+      document.getElementById('kpiPaid').textContent = paidCount.toLocaleString('en-IN');
+      document.getElementById('kpiPaidPct').textContent = `${total > 0 ? Math.round((paidCount / total) * 100) : 0}% भुगतान पूर्ण`;
+      document.getElementById('kpiPending').textContent = pendingCount.toLocaleString('en-IN');
+      document.getElementById('kpiCollected').textContent = formatINR(collected);
     }
 
     function renderTable() {
-      const q = document.getElementById('searchBox').value.trim().toLowerCase();
-      const sf = document.getElementById('streamFilter').value;
-      const rows = allAdmissions.filter(a => {
-        if (sf && a.stream !== sf) return false;
-        if (!q) return true;
-        return String(a.ofssId).toLowerCase().includes(q) ||
-               String(a.studentName).toLowerCase().includes(q) ||
-               String(a.mobile).toLowerCase().includes(q);
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = admissions.filter(r => {
+        const matchQ = !q || [r.ofssId, r.studentName, r.fatherName, r.mobile, r.admissionRollNo, r.admissionNumber, r.receiptNo]
+          .some(v => String(v || '').toLowerCase().includes(q));
+        const matchFee = activeFeeFilter === 'All' || String(r.feeStatus).toLowerCase() === activeFeeFilter.toLowerCase();
+        const matchStream = activeStreamFilter === 'All' || String(r.stream).toLowerCase() === activeStreamFilter.toLowerCase();
+        const matchAdm = activeAdmFilter === 'All' || String(r.admissionStatus).toLowerCase() === activeAdmFilter.toLowerCase();
+        return matchQ && matchFee && matchStream && matchAdm;
       });
 
-      const tbody = document.getElementById('admTbody');
-      if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;">No records found</td></tr>';
+      visibleCountEl.textContent = filtered.length;
+      totalCountTextEl.textContent = admissions.length;
+
+      if (!filtered.length) {
+        tableWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
         return;
       }
+      emptyState.classList.add('hidden');
+      tableWrapper.classList.remove('hidden');
 
-      tbody.innerHTML = rows.map(a => `
-        <tr>
-          <td>${a.applicationNo || ''}</td>
-          <td><strong>${a.ofssId || ''}</strong></td>
-          <td>${a.studentName || ''}</td>
-          <td>${a.fatherName || ''}</td>
-          <td>${a.mobile || ''}</td>
-          <td>${a.stream || ''}</td>
-          <td>${a.admissionRollNo || '-'}</td>
-          <td>${a.admissionNumber || '-'}</td>
-          <td>${a.feeAmount ? '₹ ' + a.feeAmount : '-'}</td>
-          <td>${a.receiptNo || '-'}</td>
-          <td><span class="${a.feeStatus === 'Paid' ? 'badge-paid' : 'badge-pending'}">${a.feeStatus || 'Pending'}</span></td>
-          <td><button class="btn btn-edit" onclick='openEdit(${JSON.stringify(a.ofssId)})'>Update</button></td>
-        </tr>
-      `).join('');
+      tableBody.innerHTML = filtered.map((r, i) => {
+        const paid = String(r.feeStatus).toLowerCase() === 'paid';
+        const feeBadge = paid
+          ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>'
+          : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">Pending</span>';
+        const admBadge = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">${escapeHtml(r.admissionStatus || 'Submitted')}</span>`;
+
+        return `
+          <tr class="hover:bg-indigo-50/40 transition-colors ${i % 2 ? 'bg-slate-50/50' : 'bg-white'}">
+            <td class="py-3 px-4 font-mono text-xs font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(r.ofssId)}</td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <div class="font-semibold text-slate-900">${escapeHtml(r.studentName || '-')}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(r.fatherName || '')} ${r.mobile ? '• ' + escapeHtml(r.mobile) : ''}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-700 font-medium whitespace-nowrap">${escapeHtml(r.stream || '-')}</td>
+            <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(r.admissionRollNo || '—')}</td>
+            <td class="py-3 px-3 text-slate-700 whitespace-nowrap">${escapeHtml(r.admissionNumber || '—')}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(r.receiptNo || '—')}</td>
+            <td class="py-3 px-3 text-right font-bold text-slate-900 tabular-nums whitespace-nowrap">${formatINR(r.feeAmount)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${feeBadge}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${admBadge}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" onclick="openEditModal('${escapeHtml(r.ofssId)}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Update
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
-    function openEdit(ofssId) {
-      const a = allAdmissions.find(x => String(x.ofssId) === String(ofssId));
-      if (!a) return;
-      document.getElementById('edit_ofssId').value = a.ofssId;
-      document.getElementById('edit_studentLabel').textContent = `${a.studentName} (${a.ofssId}) - ${a.stream}`;
-      document.getElementById('edit_rollNo').value = a.admissionRollNo || '';
-      document.getElementById('edit_admNo').value = a.admissionNumber || '';
-      document.getElementById('edit_receiptNo').value = a.receiptNo || '';
-      document.getElementById('edit_feeAmount').value = a.feeAmount || '';
-      document.getElementById('edit_feeStatus').value = a.feeStatus || 'Pending';
-      document.getElementById('edit_admStatus').value = a.admissionStatus || 'Submitted';
-      document.getElementById('editModal').style.display = 'flex';
+    function renderAll() { syncFilterPills(); renderKPIs(); renderTable(); }
+
+    function openEditModal(ofssId) {
+      const r = admissions.find(x => String(x.ofssId) === String(ofssId));
+      if (!r) return;
+      document.getElementById('editOfssId').value = r.ofssId;
+      document.getElementById('editSubtitle').textContent = `${r.studentName || ''} (${r.stream || ''})`;
+      document.getElementById('editRollNo').value = r.admissionRollNo || '';
+      document.getElementById('editAdmissionNo').value = r.admissionNumber || '';
+      document.getElementById('editReceiptNo').value = r.receiptNo || '';
+      document.getElementById('editFeeAmount').value = r.feeAmount || 0;
+      document.getElementById('editFeeStatus').value = r.feeStatus || 'Pending';
+      document.getElementById('editAdmissionStatus').value = r.admissionStatus || 'Submitted';
+      editModal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      if (window.lucide) lucide.createIcons({ nodes: [editModal] });
     }
 
-    function closeModal() {
-      document.getElementById('editModal').style.display = 'none';
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
-    document.getElementById('editForm').addEventListener('submit', async (e) => {
+    editForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const saveBtn = document.getElementById('saveModalBtn');
+      const spinner = document.getElementById('saveBtnSpinner');
+      const icon = document.getElementById('saveBtnIcon');
+      const text = document.getElementById('saveBtnText');
+
       const payload = {
-        ofssId: document.getElementById('edit_ofssId').value,
-        admissionRollNo: document.getElementById('edit_rollNo').value.trim(),
-        admissionNumber: document.getElementById('edit_admNo').value.trim(),
-        receiptNo: document.getElementById('edit_receiptNo').value.trim(),
-        feeAmount: document.getElementById('edit_feeAmount').value.trim(),
-        feeStatus: document.getElementById('edit_feeStatus').value,
-        admissionStatus: document.getElementById('edit_admStatus').value
+        ofssId: document.getElementById('editOfssId').value.trim(),
+        admissionRollNo: document.getElementById('editRollNo').value.trim(),
+        admissionNumber: document.getElementById('editAdmissionNo').value.trim(),
+        receiptNo: document.getElementById('editReceiptNo').value.trim(),
+        feeAmount: Number(document.getElementById('editFeeAmount').value) || 0,
+        paymentMode: 'Cash',
+        feeStatus: document.getElementById('editFeeStatus').value,
+        admissionStatus: document.getElementById('editAdmissionStatus').value
       };
 
-      const res = await fetch('/api/admin/admissions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (data.success) {
-        closeModal();
-        loadAdmissions();
-      } else {
-        alert(data.message || 'Update failed');
+      saveBtn.disabled = true; spinner.classList.remove('hidden'); icon.classList.add('hidden'); text.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/admin/admissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || data.success === false) throw new Error(data.message || 'Save failed');
+        const idx = admissions.findIndex(x => String(x.ofssId) === payload.ofssId);
+        if (idx !== -1) admissions[idx] = { ...admissions[idx], ...payload };
+        closeEditModal();
+        renderAll();
+        showToast(`सफलतापूर्वक अपडेट हो गया: ${payload.ofssId}`, 'success');
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        saveBtn.disabled = false; spinner.classList.add('hidden'); icon.classList.remove('hidden'); text.textContent = 'Save Changes';
       }
     });
 
-    document.getElementById('searchBox').addEventListener('input', renderTable);
-    document.getElementById('streamFilter').addEventListener('change', renderTable);
-    loadAdmissions();
+    sessionSelect.addEventListener('change', fetchAdmissions);
+    refreshBtn.addEventListener('click', fetchAdmissions);
+    document.getElementById('closeErrorBanner').addEventListener('click', () => errorBanner.classList.add('hidden'));
+    searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; clearSearchBtn.classList.toggle('hidden', !searchQuery); renderTable(); });
+    clearSearchBtn.addEventListener('click', () => { searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden'); renderTable(); });
+
+    document.querySelectorAll('.fee-pill').forEach(b => b.addEventListener('click', () => { activeFeeFilter = b.dataset.feeFilter; syncFilterPills(); renderTable(); }));
+    document.querySelectorAll('.stream-pill').forEach(b => b.addEventListener('click', () => { activeStreamFilter = b.dataset.streamFilter; syncFilterPills(); renderTable(); }));
+    document.querySelectorAll('.adm-pill').forEach(b => b.addEventListener('click', () => { activeAdmFilter = b.dataset.admFilter; syncFilterPills(); renderTable(); }));
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => { searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden'); activeFeeFilter = 'All'; activeStreamFilter = 'All'; activeAdmFilter = 'All'; renderAll(); });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeEditModal(); });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      fetchAdmissions();
+    });
   </script>
 </body>
 </html>
