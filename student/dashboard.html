@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Admission Dashboard - RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #1e293b; }
+    .topbar {
+      background: #1e3a8a; color: #fff; padding: 12px 20px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .topbar button {
+      background: #dc2626; color: #fff; border: none; padding: 7px 14px;
+      border-radius: 5px; font-weight: bold; cursor: pointer;
+    }
+    .layout { display: flex; min-height: calc(100vh - 54px); }
+    .sidebar {
+      width: 260px; background: #0f172a; color: #fff; padding: 16px 0; flex-shrink: 0;
+    }
+    .student-badge {
+      padding: 0 16px 14px; border-bottom: 1px solid #334155; margin-bottom: 10px;
+      font-size: 13px; line-height: 1.5;
+    }
+    .student-badge strong { color: #93c5fd; display: block; font-size: 15px; }
+    .nav-btn {
+      width: 100%; text-align: left; background: none; border: none; color: #e2e8f0;
+      padding: 13px 18px; font-size: 14px; cursor: pointer; display: block;
+      border-left: 4px solid transparent; text-decoration: none;
+    }
+    .nav-btn:hover { background: #1e293b; }
+    .nav-btn.active { background: #1e293b; border-left-color: #38bdf8; color: #fff; font-weight: bold; }
+    .content { flex: 1; padding: 24px; max-width: 960px; }
+    .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+    .card h2 { margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; font-size: 19px; }
+    .sec-title { background: #e0f2fe; padding: 7px 12px; border-radius: 5px; font-weight: bold; font-size: 14px; margin: 18px 0 10px; color: #0c4a6e; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input[readonly] { background: #f1f5f9; color: #475569; }
+    .btn-save {
+      background: #15803d; color: #fff; border: none; padding: 11px 22px;
+      border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 16px;
+    }
+    .btn-blue {
+      background: #0284c7; color: #fff; border: none; padding: 11px 22px;
+      border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
+      text-decoration: none; display: inline-block; margin-right: 10px; margin-top: 10px;
+    }
+    .preview-img { max-height: 110px; border: 1px solid #cbd5e1; padding: 4px; border-radius: 5px; margin-top: 8px; display: none; }
+    .msg { margin-top: 10px; font-weight: bold; font-size: 14px; }
+    .msg.ok { color: #15803d; }
+    .msg.err { color: #dc2626; }
+    .hidden { display: none; }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.85);
+      display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+    }
+    .overlay-box { background: #fff; padding: 28px; border-radius: 12px; max-width: 440px; width: 100%; text-align: center; }
+    .countdown { font-size: 42px; font-weight: bold; color: #1e3a8a; margin: 10px 0; }
+    @media (max-width: 768px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI | Student Dashboard</h1>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="layout">
+    <!-- LEFT SIDEBAR PANEL -->
+    <div class="sidebar">
+      <div class="student-badge" id="sideInfo">Loading...</div>
+      <button class="nav-btn active" data-tab="basic" onclick="switchTab('basic')">1. Basic Information &amp; Bank</button>
+      <button class="nav-btn" data-tab="photo" onclick="switchTab('photo')">2. Photo &amp; Signature</button>
+      <button class="nav-btn" data-tab="admission" onclick="switchTab('admission')">3. Online Admission</button>
+      <a class="nav-btn" href="/student/bonafide.html">4. Bonafide Certificate</a>
+      <button class="nav-btn" data-tab="slc" onclick="switchTab('slc')">5. SLC / TC</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+
+      <!-- TAB 1: BASIC INFORMATION + BANK DETAILS -->
+      <div id="tab-basic" class="card">
+        <h2>1. Basic Information &amp; Bank Details</h2>
+        <div class="sec-title">Student Personal Details</div>
+        <div class="grid">
+          <div><label>OFSS Reference No</label><input type="text" id="b_ofssId" readonly /></div>
+          <div><label>Session</label><input type="text" id="b_session" readonly /></div>
+          <div><label>Student Name</label><input type="text" id="b_studentName" readonly /></div>
+          <div><label>Father's Name</label><input type="text" id="b_fatherName" /></div>
+          <div><label>Mother's Name</label><input type="text" id="b_motherName" /></div>
+          <div><label>Date of Birth</label><input type="date" id="b_dob" /></div>
+          <div><label>Mobile Number</label><input type="tel" id="b_mobile" readonly /></div>
+          <div><label>Email ID</label><input type="email" id="b_email" placeholder="example@gmail.com" /></div>
+          <div>
+            <label>Gender *</label>
+            <select id="b_gender">
+              <option value="">-- Select --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Transgender">Transgender</option>
+            </select>
+          </div>
+          <div>
+            <label>Caste Category *</label>
+            <select id="b_caste">
+              <option value="">-- Select --</option>
+              <option value="General">General</option>
+              <option value="BC-I">BC-I (EBC)</option>
+              <option value="BC-II">BC-II (BC)</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+            </select>
+          </div>
+          <div class="full">
+            <label>Full Address (Village, Post, PS, District, State, Pincode) *</label>
+            <textarea id="b_address" rows="2" placeholder="Village, Post Office, Police Station, District, Bihar - Pincode"></textarea>
+          </div>
+        </div>
+
+        <div class="sec-title">Bank Details</div>
+        <div class="grid">
+          <div><label>Bank Account Number</label><input type="text" id="b_bankAcc" placeholder="Account Number" /></div>
+          <div><label>IFSC Code</label><input type="text" id="b_ifsc" placeholder="e.g. SBIN0001234" /></div>
+          <div class="full"><label>Bank Name</label><input type="text" id="b_bankName" placeholder="e.g. State Bank of India" /></div>
+        </div>
+
+        <button class="btn-save" onclick="saveBasicLocal()">Save &amp; Go to Photo &amp; Signature →</button>
+        <div id="basicMsg" class="msg"></div>
+      </div>
+
+      <!-- TAB 2: PHOTO & SIGNATURE -->
+      <div id="tab-photo" class="card hidden">
+        <h2>2. Photo &amp; Signature Upload</h2>
+        <p style="font-size:13px; color:#475569;">फ़ोटो और साइन अपने आप कंप्रेस होकर सुरक्षित रूप से Google Sheet में सेव होंगे।</p>
+        <div class="grid">
+          <div>
+            <label>Student Photo (JPG) *</label>
+            <input type="file" id="p_photoInput" accept="image/jpeg,image/jpg,image/png" />
+            <img id="p_photoPreview" class="preview-img" alt="Photo Preview" />
+          </div>
+          <div>
+            <label>Student Signature (JPG) *</label>
+            <input type="file" id="p_signInput" accept="image/jpeg,image/jpg,image/png" />
+            <img id="p_signPreview" class="preview-img" alt="Signature Preview" />
+          </div>
+        </div>
+        <button class="btn-save" onclick="goToAdmission()">Save &amp; Go to Online Admission →</button>
+        <div id="photoMsg" class="msg"></div>
+      </div>
+
+      <!-- TAB 3: ONLINE ADMISSION -->
+      <div id="tab-admission" class="card hidden">
+        <h2>3. Online Admission</h2>
+
+        <!-- Already Submitted View -->
+        <div id="admSubmittedView" class="hidden" style="text-align:center; padding:20px 0;">
+          <p style="font-size:17px; color:#15803d; font-weight:bold;">✔ Your Admission Form has been Submitted Successfully.</p>
+          <p id="admAppNoText" style="font-weight:bold; color:#1e3a8a;"></p>
+          <a href="/student/print-admission.html" class="btn-blue">Admission Form – Print / Download</a>
+          <a href="/student/print-fee-slip.html" class="btn-blue" style="background:#15803d;">Fee Slip – Print / Download</a>
+        </div>
+
+        <!-- Submission Form View -->
+        <div id="admFormView">
+          <div class="sec-title">Class 10th Details (Education Background)</div>
+          <div class="grid">
+            <div class="full"><label>Previous School Name *</label><input type="text" id="a_school" placeholder="10th School Name" /></div>
+            <div><label>Board Name *</label><input type="text" id="a_board" value="BSEB" /></div>
+            <div><label>10th Roll Number *</label><input type="text" id="a_roll" /></div>
+            <div><label>Passing Year *</label><input type="number" id="a_year" value="2026" /></div>
+            <div>
+              <label>Result *</label>
+              <select id="a_result"><option value="Pass">Pass</option><option value="Promoted">Promoted</option></select>
+            </div>
+            <div><label>Total Marks *</label><input type="number" id="a_total" value="500" /></div>
+            <div><label>Obtained Marks *</label><input type="number" id="a_obt" placeholder="e.g. 385" /></div>
+            <div class="full"><label>Percentage (Auto)</label><input type="text" id="a_pct" readonly /></div>
+          </div>
+
+          <div class="sec-title">Stream &amp; Subject Selection</div>
+          <div class="grid">
+            <div class="full">
+              <label>Stream *</label>
+              <select id="a_stream" onchange="loadStreamSubjects()">
+                <option value="">-- Select Stream --</option>
+                <option value="Arts">Arts</option>
+                <option value="Science">Science</option>
+                <option value="Commerce">Commerce</option>
+              </select>
+            </div>
+            <div>
+              <label>Compulsory 1 (MIL) *</label>
+              <select id="a_c1"><option value="Hindi">Hindi</option><option value="English">English</option><option value="Urdu">Urdu</option></select>
+            </div>
+            <div>
+              <label>Compulsory 2 (SIL) *</label>
+              <select id="a_c2"><option value="English">English</option><option value="Hindi">Hindi</option><option value="Sanskrit">Sanskrit</option><option value="Urdu">Urdu</option></select>
+            </div>
+            <div><label>Elective 1 *</label><select id="a_e1"></select></div>
+            <div><label>Elective 2 *</label><select id="a_e2"></select></div>
+            <div><label>Elective 3 *</label><select id="a_e3"></select></div>
+            <div><label>Additional Subject</label><select id="a_add"><option value="">-- None --</option></select></div>
+          </div>
+
+          <div id="admMsg" class="msg"></div>
+          <button type="button" id="submitAdmBtn" class="btn-save" onclick="submitFinalAdmission()">Submit Online Admission</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: SLC / TC -->
+      <div id="tab-slc" class="card hidden">
+        <h2>5. SLC / TC (School Leaving Certificate)</h2>
+        <p style="font-size:14px; color:#475569;">SLC / TC के लिए कृपया अपने Admission Number और आवश्यक दस्तावेज़ों के साथ स्कूल कार्यालय (Office) में संपर्क करें। Admin Panel से जारी होने के बाद आपका विवरण यहाँ दिखाई देगा।</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 10 SECONDS COUNTDOWN OVERLAY -->
+  <div id="successOverlay" class="overlay">
+    <div class="overlay-box">
+      <h2 style="color:#15803d; margin-top:0;">Success!</h2>
+      <p style="font-weight:bold;">Your Admission Form has been Submitted Successfully.</p>
+      <p id="popAppNo" style="color:#1e3a8a; font-weight:bold;"></p>
+      <p style="font-size:13px; color:#475569;">Dashboard refreshing in...</p>
+      <div id="timerNum" class="countdown">10</div>
+    </div>
+  </div>
+
+  <script>
+    const student = JSON.parse(sessionStorage.getItem('ofss_student') || 'null');
+    if (!student) {
+      window.location.href = '/student/login.html';
+    }
+
+    let isSubmitted = sessionStorage.getItem('ofss_submitted') === '1';
+    let photoBase64 = sessionStorage.getItem('tmp_photo') || '';
+    let signBase64 = sessionStorage.getItem('tmp_sign') || '';
+
+    document.getElementById('sideInfo').innerHTML = `
+      <strong>${student.studentName}</strong>
+      OFSS: ${student.ofssId}<br>
+      Session: ${student.session}
+    `;
+
+    // Pre-fill basic details
+    document.getElementById('b_ofssId').value = student.ofssId || '';
+    document.getElementById('b_session').value = student.session || '';
+    document.getElementById('b_studentName').value = student.studentName || '';
+    document.getElementById('b_fatherName').value = student.fatherName || '';
+    document.getElementById('b_motherName').value = student.motherName || '';
+    document.getElementById('b_dob').value = student.dob || '';
+    document.getElementById('b_mobile').value = student.mobile || '';
+
+    // Restore saved basic info if any
+    const savedBasic = JSON.parse(sessionStorage.getItem('tmp_basic') || '{}');
+    if (savedBasic.email) document.getElementById('b_email').value = savedBasic.email;
+    if (savedBasic.gender) document.getElementById('b_gender').value = savedBasic.gender;
+    if (savedBasic.caste) document.getElementById('b_caste').value = savedBasic.caste;
+    if (savedBasic.address) document.getElementById('b_address').value = savedBasic.address;
+    if (savedBasic.bankAcc) document.getElementById('b_bankAcc').value = savedBasic.bankAcc;
+    if (savedBasic.ifsc) document.getElementById('b_ifsc').value = savedBasic.ifsc;
+    if (savedBasic.bankName) document.getElementById('b_bankName').value = savedBasic.bankName;
+
+    if (photoBase64) { const p = document.getElementById('p_photoPreview'); p.src = photoBase64; p.style.display = 'block'; }
+    if (signBase64) { const s = document.getElementById('p_signPreview'); s.src = signBase64; s.style.display = 'block'; }
+
+    function switchTab(name) {
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
+      const btn = document.querySelector(`.nav-btn[data-tab="${name}"]`);
+      if (btn) btn.classList.add('active');
+      ['basic', 'photo', 'admission', 'slc'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      if (name === 'admission') updateAdmissionView();
+    }
+
+    function updateAdmissionView() {
+      const adm = JSON.parse(sessionStorage.getItem('ofss_admission') || 'null');
+      if (isSubmitted) {
+        document.getElementById('admFormView').classList.add('hidden');
+        document.getElementById('admSubmittedView').classList.remove('hidden');
+        if (adm && adm.applicationNo) {
+          document.getElementById('admAppNoText').textContent = 'Application No: ' + adm.applicationNo;
+        }
+      } else {
+        document.getElementById('admFormView').classList.remove('hidden');
+        document.getElementById('admSubmittedView').classList.add('hidden');
+      }
+    }
+
+    function saveBasicLocal() {
+      const msg = document.getElementById('basicMsg');
+      const data = {
+        fatherName: document.getElementById('b_fatherName').value.trim(),
+        motherName: document.getElementById('b_motherName').value.trim(),
+        dob: document.getElementById('b_dob').value,
+        email: document.getElementById('b_email').value.trim(),
+        gender: document.getElementById('b_gender').value,
+        caste: document.getElementById('b_caste').value,
+        address: document.getElementById('b_address').value.trim(),
+        bankAcc: document.getElementById('b_bankAcc').value.trim(),
+        ifsc: document.getElementById('b_ifsc').value.trim(),
+        bankName: document.getElementById('b_bankName').value.trim()
+      };
+      if (!data.gender || !data.caste || !data.address) {
+        msg.className = 'msg err';
+        msg.textContent = 'कृपया Gender, Caste Category और Address भरें।';
+        return;
+      }
+      sessionStorage.setItem('tmp_basic', JSON.stringify(data));
+      msg.className = 'msg ok';
+      msg.textContent = 'Basic & Bank Details saved!';
+      switchTab('photo');
+    }
+
+    function compressImg(file, maxW, maxH, q, cb) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+          if (h > maxH) { w = Math.round(w * (maxH / h)); h = maxH; }
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          cb(canvas.toDataURL('image/jpeg', q));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('p_photoInput').addEventListener('change', function() {
+      if (!this.files[0]) return;
+      compressImg(this.files[0], 200, 240, 0.5, url => {
+        photoBase64 = url;
+        sessionStorage.setItem('tmp_photo', url);
+        const p = document.getElementById('p_photoPreview'); p.src = url; p.style.display = 'block';
+      });
+    });
+
+    document.getElementById('p_signInput').addEventListener('change', function() {
+      if (!this.files[0]) return;
+      compressImg(this.files[0], 200, 80, 0.45, url => {
+        signBase64 = url;
+        sessionStorage.setItem('tmp_sign', url);
+        const s = document.getElementById('p_signPreview'); s.src = url; s.style.display = 'block';
+      });
+    });
+
+    function goToAdmission() {
+      const msg = document.getElementById('photoMsg');
+      if (!photoBase64 || !signBase64) {
+        msg.className = 'msg err';
+        msg.textContent = 'कृपया Photo और Signature दोनों चुनें।';
+        return;
+      }
+      msg.className = 'msg ok';
+      msg.textContent = 'Ready!';
+      switchTab('admission');
+    }
+
+    // Percentage Auto Calculation
+    document.getElementById('a_obt').addEventListener('input', () => {
+      const t = parseFloat(document.getElementById('a_total').value) || 0;
+      const o = parseFloat(document.getElementById('a_obt').value) || 0;
+      document.getElementById('a_pct').value = t > 0 ? ((o / t) * 100).toFixed(2) + '%' : '';
+    });
+
+    const subjMap = {
+      Arts: ['History', 'Political Science', 'Geography', 'Economics', 'Sociology', 'Psychology', 'Home Science', 'Music', 'Philosophy'],
+      Science: ['Physics', 'Chemistry', 'Mathematics', 'Biology', 'Computer Science', 'Agriculture'],
+      Commerce: ['Accountancy', 'Business Studies', 'Entrepreneurship', 'Economics']
+    };
+    function loadStreamSubjects() {
+      const list = subjMap[document.getElementById('a_stream').value] || [];
+      ['a_e1', 'a_e2', 'a_e3'].forEach(id => {
+        document.getElementById(id).innerHTML = '<option value="">-- Select --</option>' + list.map(x => `<option value="${x}">${x}</option>`).join('');
+      });
+      document.getElementById('a_add').innerHTML = '<option value="">-- None --</option>' + list.map(x => `<option value="${x}">${x}</option>`).join('');
+    }
+
+    async function submitFinalAdmission() {
+      const msg = document.getElementById('admMsg');
+      const btn = document.getElementById('submitAdmBtn');
+      const basic = JSON.parse(sessionStorage.getItem('tmp_basic') || '{}');
+
+      if (!basic.gender || !basic.caste || !basic.address) {
+        msg.className = 'msg err'; msg.textContent = 'कृपया पहले "1. Basic Information & Bank" भरें।'; return;
+      }
+      if (!photoBase64 || !signBase64) {
+        msg.className = 'msg err'; msg.textContent = 'कृपया पहले "2. Photo & Signature" अपलोड करें।'; return;
+      }
+      const stream = document.getElementById('a_stream').value;
+      const e1 = document.getElementById('a_e1').value;
+      const e2 = document.getElementById('a_e2').value;
+      const e3 = document.getElementById('a_e3').value;
+      if (!stream || !e1 || !e2 || !e3) {
+        msg.className = 'msg err'; msg.textContent = 'कृपया Stream और तीनों Elective Subjects चुनें।'; return;
+      }
+      if (new Set([e1, e2, e3]).size !== 3) {
+        msg.className = 'msg err'; msg.textContent = 'तीनों Elective Subjects अलग-अलग होने चाहिए।'; return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting... Please wait';
+      msg.textContent = '';
+
+      const payload = {
+        action: 'submitAdmission',
+        data: {
+          ofssId: student.ofssId,
+          session: student.session,
+          studentName: student.studentName,
+          fatherName: basic.fatherName || student.fatherName,
+          motherName: basic.motherName || student.motherName,
+          dob: basic.dob || student.dob,
+          gender: basic.gender,
+          casteCategory: basic.caste,
+          mobile: student.mobile,
+          email: basic.email || '',
+          address: basic.address,
+          tenthSchool: document.getElementById('a_school').value.trim(),
+          tenthBoard: document.getElementById('a_board').value.trim(),
+          tenthRollNo: document.getElementById('a_roll').value.trim(),
+          tenthPassingYear: document.getElementById('a_year').value.trim(),
+          tenthTotalMarks: document.getElementById('a_total').value.trim(),
+          tenthObtainedMarks: document.getElementById('a_obt').value.trim(),
+          tenthPercentage: document.getElementById('a_pct').value.trim(),
+          tenthResult: document.getElementById('a_result').value,
+          stream,
+          compulsory1: document.getElementById('a_c1').value,
+          compulsory2: document.getElementById('a_c2').value,
+          elective1: e1,
+          elective2: e2,
+          elective3: e3,
+          additionalSubject: document.getElementById('a_add').value,
+          photoBase64,
+          signatureBase64: signBase64
+        }
+      };
+
+      try {
+        const res = await fetch('/api/student/admission', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success) {
+          msg.className = 'msg err';
+          msg.textContent = data.message || 'Save failed';
+          btn.disabled = false;
+          btn.textContent = 'Submit Online Admission';
+          return;
+        }
+
+        isSubmitted = true;
+        sessionStorage.setItem('ofss_submitted', '1');
+        sessionStorage.setItem('ofss_admission', JSON.stringify({ ...payload.data, applicationNo: data.applicationNo, feeStatus: 'Pending', paymentMode: 'Cash' }));
+        document.getElementById('popAppNo').textContent = 'Application No: ' + (data.applicationNo || '');
+        document.getElementById('successOverlay').style.display = 'flex';
+
+        let sec = 10;
+        const tEl = document.getElementById('timerNum');
+        const iv = setInterval(() => {
+          sec--;
+          tEl.textContent = sec;
+          if (sec <= 0) {
+            clearInterval(iv);
+            location.reload();
+          }
+        }, 1000);
+      } catch (err) {
+        msg.className = 'msg err';
+        msg.textContent = 'Error: ' + (err.message || 'Server did not respond');
+        btn.disabled = false;
+        btn.textContent = 'Submit Online Admission';
+      }
+    }
+
+    function logout() {
+      sessionStorage.clear();
+      window.location.href = '/student/login.html';
+    }
+  </script>
+</body>
+</html>
