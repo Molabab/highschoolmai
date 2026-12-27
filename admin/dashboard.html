@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,47 +9,76 @@
 </head>
 <body>
 
+  <!-- Top Navigation Bar -->
   <header class="topbar">
-    <div>
-      <h1>Admin Dashboard</h1>
-      <p>+2 High School Mai, Hilsa</p>
+    <div class="brand">
+      <div class="brand-logo">+2</div>
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>+2 High School Mai, Hilsa</p>
+      </div>
     </div>
+
     <div class="top-actions">
-      <span id="welcome">Welcome Admin</span>
-      <button id="logoutButton" class="logout">Logout</button>
+      <!-- Admissions & Fees लिंक अब ऊपर हेडर में है -->
+      <a href="/admin/admissions.html" class="nav-link-btn">
+        🎓 Admissions &amp; Fees
+      </a>
+      <span id="welcome" class="user-badge">Welcome Admin</span>
+      <button id="logoutButton" class="btn logout">Logout</button>
     </div>
   </header>
 
   <main class="container">
 
+    <!-- Stats Cards -->
     <section class="stats">
-      <div class="stat-card">
-        <h3>Total Applications</h3>
-        <strong id="totalCount">0</strong>
+      <div class="stat-card total">
+        <div class="stat-info">
+          <h3>Total Applications</h3>
+          <strong id="totalCount">0</strong>
+        </div>
+        <div class="stat-icon">📄</div>
       </div>
+
       <div class="stat-card pending">
-        <h3>Pending Applications</h3>
-        <strong id="pendingCount">0</strong>
+        <div class="stat-info">
+          <h3>Pending Applications</h3>
+          <strong id="pendingCount">0</strong>
+        </div>
+        <div class="stat-icon">⏳</div>
       </div>
+
       <div class="stat-card completed">
-        <h3>Other Applications</h3>
-        <strong id="otherCount">0</strong>
+        <div class="stat-info">
+          <h3>Other / Verified</h3>
+          <strong id="otherCount">0</strong>
+        </div>
+        <div class="stat-icon">✅</div>
       </div>
     </section>
 
+    <!-- Main Applications Panel -->
     <section class="panel">
       <div class="section-heading">
-        <h2>Bonafide Applications</h2>
-        <button id="refreshButton" class="refresh">Refresh</button>
+        <div>
+          <h2>Bonafide Applications</h2>
+          <p class="subtitle">सभी छात्र आवेदनों को खोजें, देखें, अपडेट करें या सर्टिफिकेट प्रिंट करें</p>
+        </div>
+        <button id="refreshButton" class="btn refresh">↻ Refresh Data</button>
       </div>
 
-      <input
-        type="search"
-        id="searchInput"
-        placeholder="Search by Application No, Name, Mobile or Roll..."
-      >
-
-      <p id="listMessage">Loading applications...</p>
+      <div class="toolbar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search by Application No, Name, Mobile or Roll..."
+          >
+        </div>
+        <p id="listMessage" class="list-message">Loading applications...</p>
+      </div>
 
       <div class="table-wrap">
         <table>
@@ -61,7 +89,7 @@
               <th>Father Name</th>
               <th>Mobile</th>
               <th>Status</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="applicationRows">
@@ -73,30 +101,37 @@
       </div>
     </section>
 
-    <section class="panel edit-panel" id="editPanel">
-      <div class="section-heading">
-        <h2>Edit Student Application</h2>
-        <button type="button" id="closeEdit" class="close">Close</button>
-      </div>
-
-      <p>Application No: <strong id="editAppNo"></strong></p>
-
-      <form id="studentForm">
-        <div id="formFields" class="form-grid"></div>
-
-        <button type="submit" id="updateButton" class="update">
-          Update Application
-        </button>
-
-        <p id="editMessage"></p>
-      </form>
-    </section>
-
   </main>
 
+  <!-- Edit Student Modal Popup -->
+  <div class="modal-overlay" id="editPanel">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2>Edit Student Application</h2>
+          <p class="modal-sub">Application No: <strong id="editAppNo"></strong></p>
+        </div>
+        <button type="button" id="closeEdit" class="btn close">✕ Close</button>
+      </div>
+
+      <form id="studentForm">
+        <div class="modal-body">
+          <div id="formFields" class="form-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <p id="editMessage" class="edit-message"></p>
+          <button type="submit" id="updateButton" class="btn update">
+            💾 Update Application
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer>
-    <p>© +2 High School Mai | Admin Panel</p>
+    <p>© +2 High School Mai, Hilsa | Admin Control Panel</p>
   </footer>
-<a href="/admin/admissions.html">Admissions &amp; Fees</a>
+
 </body>
 </html>
