@@ -8,14 +8,41 @@
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { margin: 0; background: #f1f5f9; color: #1e293b; }
     .topbar {
-      background: #1e3a8a; color: #fff; padding: 12px 20px;
-      display: flex; justify-content: space-between; align-items: center;
+      background: #1e3a8a; color: #fff; padding: 10px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      flex-wrap: wrap;
     }
     .topbar h1 { margin: 0; font-size: 18px; }
-    .topbar button {
-      background: #dc2626; color: #fff; border: none; padding: 7px 14px;
-      border-radius: 5px; font-weight: bold; cursor: pointer;
+    /* Topbar Profile Area */
+    .topbar-right {
+      display: flex; align-items: center; gap: 14px;
     }
+    .profile-chip {
+      display: flex; align-items: center; gap: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 12px 4px 5px; border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .profile-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      object-fit: cover; background: #38bdf8; color: #0f172a;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 15px; border: 2px solid #fff;
+      overflow: hidden; flex-shrink: 0;
+    }
+    .profile-avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .profile-name {
+      font-size: 13px; font-weight: bold; color: #fff;
+      max-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .topbar button.logout-btn {
+      background: #dc2626; color: #fff; border: none; padding: 7px 14px;
+      border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 13px;
+    }
+    .topbar button.logout-btn:hover { background: #b91c1c; }
+
     .layout { display: flex; min-height: calc(100vh - 54px); }
     .sidebar {
       width: 260px; background: #0f172a; color: #fff; padding: 16px 0; flex-shrink: 0;
@@ -36,11 +63,18 @@
     .card { background: #fff; border-radius: 10px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
     .card h2 { margin-top: 0; color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; font-size: 19px; }
     .sec-title { background: #e0f2fe; padding: 7px 12px; border-radius: 5px; font-weight: bold; font-size: 14px; margin: 18px 0 10px; color: #0c4a6e; }
+    .locked-banner {
+      background: #dcfce7; border: 1px solid #86efac; color: #166534;
+      padding: 10px 14px; border-radius: 6px; font-size: 13px; font-weight: bold;
+      margin-bottom: 14px; display: none;
+    }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .full { grid-column: 1 / -1; }
     label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: #334155; }
     input, select, textarea { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
-    input[readonly] { background: #f1f5f9; color: #475569; }
+    input[readonly], input:disabled, select:disabled, textarea:disabled {
+      background: #f1f5f9; color: #475569; cursor: not-allowed;
+    }
     .btn-save {
       background: #15803d; color: #fff; border: none; padding: 11px 22px;
       border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 16px;
@@ -50,11 +84,11 @@
       border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer;
       text-decoration: none; display: inline-block; margin-right: 10px; margin-top: 10px;
     }
-    .preview-img { max-height: 110px; border: 1px solid #cbd5e1; padding: 4px; border-radius: 5px; margin-top: 8px; display: none; }
+    .preview-img { max-height: 120px; border: 1px solid #cbd5e1; padding: 4px; border-radius: 5px; margin-top: 8px; display: none; background: #fff; }
     .msg { margin-top: 10px; font-weight: bold; font-size: 14px; }
     .msg.ok { color: #15803d; }
     .msg.err { color: #dc2626; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .overlay {
       position: fixed; inset: 0; background: rgba(15,23,42,0.85);
       display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
@@ -65,6 +99,8 @@
       .layout { flex-direction: column; }
       .sidebar { width: 100%; }
       .grid { grid-template-columns: 1fr; }
+      .topbar h1 { font-size: 15px; }
+      .profile-name { max-width: 110px; }
     }
   </style>
 </head>
@@ -72,7 +108,14 @@
 
   <div class="topbar">
     <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI | Student Dashboard</h1>
-    <button onclick="logout()">Logout</button>
+    <div class="topbar-right">
+      <!-- Circular Photo & Student Name -->
+      <div class="profile-chip">
+        <div class="profile-avatar" id="topAvatar">S</div>
+        <span class="profile-name" id="topStudentName">Student</span>
+      </div>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
   </div>
 
   <div class="layout">
@@ -92,6 +135,7 @@
       <!-- TAB 1: BASIC INFORMATION + BANK DETAILS -->
       <div id="tab-basic" class="card">
         <h2>1. Basic Information &amp; Bank Details</h2>
+        <div id="basicLockedBanner" class="locked-banner">✔ आपका Online Admission पूरा हो चुका है। यह जानकारी सुरक्षित (Read-Only) है।</div>
         <div class="sec-title">Student Personal Details</div>
         <div class="grid">
           <div><label>OFSS Reference No</label><input type="text" id="b_ofssId" readonly /></div>
@@ -135,14 +179,15 @@
           <div class="full"><label>Bank Name</label><input type="text" id="b_bankName" placeholder="e.g. State Bank of India" /></div>
         </div>
 
-        <button class="btn-save" onclick="saveBasicLocal()">Save &amp; Go to Photo &amp; Signature →</button>
+        <button id="btnSaveBasic" class="btn-save" onclick="saveBasicLocal()">Save &amp; Go to Photo &amp; Signature →</button>
         <div id="basicMsg" class="msg"></div>
       </div>
 
       <!-- TAB 2: PHOTO & SIGNATURE -->
       <div id="tab-photo" class="card hidden">
         <h2>2. Photo &amp; Signature Upload</h2>
-        <p style="font-size:13px; color:#475569;">फ़ोटो और साइन अपने आप कंप्रेस होकर सुरक्षित रूप से Google Sheet में सेव होंगे।</p>
+        <div id="photoLockedBanner" class="locked-banner">✔ आपकी फ़ोटो और सिग्नेचर पहले से अपलोड और सुरक्षित हैं।</div>
+        <p id="photoHelpText" style="font-size:13px; color:#475569;">फ़ोटो और साइन अपने आप कंप्रेस होकर सुरक्षित रूप से Google Sheet में सेव होंगे।</p>
         <div class="grid">
           <div>
             <label>Student Photo (JPG) *</label>
@@ -155,7 +200,7 @@
             <img id="p_signPreview" class="preview-img" alt="Signature Preview" />
           </div>
         </div>
-        <button class="btn-save" onclick="goToAdmission()">Save &amp; Go to Online Admission →</button>
+        <button id="btnSavePhoto" class="btn-save" onclick="goToAdmission()">Save &amp; Go to Online Admission →</button>
         <div id="photoMsg" class="msg"></div>
       </div>
 
@@ -244,37 +289,89 @@
       window.location.href = '/student/login.html';
     }
 
-    let isSubmitted = sessionStorage.getItem('ofss_submitted') === '1';
-    let photoBase64 = sessionStorage.getItem('tmp_photo') || '';
-    let signBase64 = sessionStorage.getItem('tmp_sign') || '';
+    const admissionData = JSON.parse(sessionStorage.getItem('ofss_admission') || 'null');
+    let isSubmitted = (sessionStorage.getItem('ofss_submitted') === '1') || Boolean(admissionData && admissionData.applicationNo);
 
+    // Get Photo & Signature from submitted admission first, otherwise temp session storage
+    let photoBase64 = (admissionData && admissionData.photoBase64) || sessionStorage.getItem('tmp_photo') || '';
+    let signBase64 = (admissionData && admissionData.signatureBase64) || sessionStorage.getItem('tmp_sign') || '';
+
+    // Helper to update circular profile in topbar
+    function updateTopbarProfile(photoUrl) {
+      const nameEl = document.getElementById('topStudentName');
+      const avatarEl = document.getElementById('topAvatar');
+      const sName = (student && student.studentName) ? student.studentName : 'Student';
+      nameEl.textContent = sName;
+
+      if (photoUrl) {
+        avatarEl.innerHTML = `<img src="${photoUrl}" alt="Photo" />`;
+      } else {
+        avatarEl.textContent = sName.trim().charAt(0).toUpperCase() || 'S';
+      }
+    }
+
+    // Sidebar & Topbar info
     document.getElementById('sideInfo').innerHTML = `
       <strong>${student.studentName}</strong>
       OFSS: ${student.ofssId}<br>
       Session: ${student.session}
     `;
+    updateTopbarProfile(photoBase64);
 
-    // Pre-fill basic details
+    // Pre-fill basic details (priority: admissionData > savedBasic > student)
+    const savedBasic = JSON.parse(sessionStorage.getItem('tmp_basic') || '{}');
+    const srcBasic = isSubmitted && admissionData ? admissionData : savedBasic;
+
     document.getElementById('b_ofssId').value = student.ofssId || '';
     document.getElementById('b_session').value = student.session || '';
     document.getElementById('b_studentName').value = student.studentName || '';
-    document.getElementById('b_fatherName').value = student.fatherName || '';
-    document.getElementById('b_motherName').value = student.motherName || '';
-    document.getElementById('b_dob').value = student.dob || '';
+    document.getElementById('b_fatherName').value = srcBasic.fatherName || student.fatherName || '';
+    document.getElementById('b_motherName').value = srcBasic.motherName || student.motherName || '';
+    document.getElementById('b_dob').value = srcBasic.dob || student.dob || '';
     document.getElementById('b_mobile').value = student.mobile || '';
+    document.getElementById('b_email').value = srcBasic.email || '';
+    document.getElementById('b_gender').value = srcBasic.gender || '';
+    document.getElementById('b_caste').value = srcBasic.casteCategory || srcBasic.caste || '';
+    document.getElementById('b_address').value = srcBasic.address || '';
+    document.getElementById('b_bankAcc').value = srcBasic.bankAcc || '';
+    document.getElementById('b_ifsc').value = srcBasic.ifsc || '';
+    document.getElementById('b_bankName').value = srcBasic.bankName || '';
 
-    // Restore saved basic info if any
-    const savedBasic = JSON.parse(sessionStorage.getItem('tmp_basic') || '{}');
-    if (savedBasic.email) document.getElementById('b_email').value = savedBasic.email;
-    if (savedBasic.gender) document.getElementById('b_gender').value = savedBasic.gender;
-    if (savedBasic.caste) document.getElementById('b_caste').value = savedBasic.caste;
-    if (savedBasic.address) document.getElementById('b_address').value = savedBasic.address;
-    if (savedBasic.bankAcc) document.getElementById('b_bankAcc').value = savedBasic.bankAcc;
-    if (savedBasic.ifsc) document.getElementById('b_ifsc').value = savedBasic.ifsc;
-    if (savedBasic.bankName) document.getElementById('b_bankName').value = savedBasic.bankName;
+    // Show saved Photo & Signature
+    if (photoBase64) {
+      const p = document.getElementById('p_photoPreview');
+      p.src = photoBase64;
+      p.style.display = 'block';
+    }
+    if (signBase64) {
+      const s = document.getElementById('p_signPreview');
+      s.src = signBase64;
+      s.style.display = 'block';
+    }
 
-    if (photoBase64) { const p = document.getElementById('p_photoPreview'); p.src = photoBase64; p.style.display = 'block'; }
-    if (signBase64) { const s = document.getElementById('p_signPreview'); s.src = signBase64; s.style.display = 'block'; }
+    // Lock form & hide "Save & Go..." buttons if admission is already submitted
+    function applySubmittedLock() {
+      if (!isSubmitted) return;
+
+      // Hide both "Save & Go..." buttons
+      document.getElementById('btnSaveBasic').classList.add('hidden');
+      document.getElementById('btnSavePhoto').classList.add('hidden');
+
+      // Show locked banners
+      document.getElementById('basicLockedBanner').style.display = 'block';
+      document.getElementById('photoLockedBanner').style.display = 'block';
+      document.getElementById('photoHelpText').classList.add('hidden');
+
+      // Disable inputs in Tab 1 (Basic & Bank)
+      document.querySelectorAll('#tab-basic input, #tab-basic select, #tab-basic textarea').forEach(el => {
+        el.disabled = true;
+      });
+
+      // Disable file inputs in Tab 2 (Photo & Signature)
+      document.getElementById('p_photoInput').disabled = true;
+      document.getElementById('p_signInput').disabled = true;
+    }
+    applySubmittedLock();
 
     function switchTab(name) {
       document.querySelectorAll('.nav-btn[data-tab]').forEach(b => b.classList.remove('active'));
@@ -301,6 +398,7 @@
     }
 
     function saveBasicLocal() {
+      if (isSubmitted) return;
       const msg = document.getElementById('basicMsg');
       const data = {
         fatherName: document.getElementById('b_fatherName').value.trim(),
@@ -347,24 +445,30 @@
     }
 
     document.getElementById('p_photoInput').addEventListener('change', function() {
-      if (!this.files[0]) return;
+      if (!this.files[0] || isSubmitted) return;
       compressImg(this.files[0], 200, 240, 0.5, url => {
         photoBase64 = url;
         sessionStorage.setItem('tmp_photo', url);
-        const p = document.getElementById('p_photoPreview'); p.src = url; p.style.display = 'block';
+        const p = document.getElementById('p_photoPreview');
+        p.src = url;
+        p.style.display = 'block';
+        updateTopbarProfile(url);
       });
     });
 
     document.getElementById('p_signInput').addEventListener('change', function() {
-      if (!this.files[0]) return;
+      if (!this.files[0] || isSubmitted) return;
       compressImg(this.files[0], 200, 80, 0.45, url => {
         signBase64 = url;
         sessionStorage.setItem('tmp_sign', url);
-        const s = document.getElementById('p_signPreview'); s.src = url; s.style.display = 'block';
+        const s = document.getElementById('p_signPreview');
+        s.src = url;
+        s.style.display = 'block';
       });
     });
 
     function goToAdmission() {
+      if (isSubmitted) return;
       const msg = document.getElementById('photoMsg');
       if (!photoBase64 || !signBase64) {
         msg.className = 'msg err';
@@ -436,6 +540,9 @@
           mobile: student.mobile,
           email: basic.email || '',
           address: basic.address,
+          bankAcc: basic.bankAcc || '',
+          ifsc: basic.ifsc || '',
+          bankName: basic.bankName || '',
           tenthSchool: document.getElementById('a_school').value.trim(),
           tenthBoard: document.getElementById('a_board').value.trim(),
           tenthRollNo: document.getElementById('a_roll').value.trim(),
