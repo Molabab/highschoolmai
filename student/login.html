@@ -3,142 +3,306 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Portal - RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+  <title>Student Login - RAJKIYEKRIT +2 HIGH SCHOOL MAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; font-family: Arial, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #1e293b; }
-    .header { background: #1e3a8a; color: #fff; text-align: center; padding: 16px 12px; }
-    .header h1 { margin: 0; font-size: 20px; }
-    .header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
-    .container { max-width: 520px; margin: 30px auto; padding: 0 15px; }
-    .card { background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    .card h2 { margin-top: 0; color: #1e3a8a; font-size: 19px; text-align: center; }
-    label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
-    input { width: 100%; padding: 10px; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
-    .btn { width: 100%; padding: 12px; margin-top: 18px; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
-    .btn-primary { background: #1e3a8a; color: #fff; }
-    .btn-success { background: #15803d; color: #fff; text-decoration: none; display: block; text-align: center; }
-    .btn-secondary { background: #0284c7; color: #fff; text-decoration: none; display: block; text-align: center; }
-    .btn-danger { background: #dc2626; color: #fff; margin-top: 14px; }
-    .error { color: #dc2626; font-size: 14px; margin-top: 10px; text-align: center; font-weight: bold; }
-    .info-box { background: #eff6ff; border: 1px solid #bfdbfe; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px; line-height: 1.6; }
-    .hidden { display: none; }
-    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; background: #dcfce7; color: #166534; }
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 50%, #dbeafe 100%);
+      color: #1e293b;
+    }
+
+    /* Header Section */
+    .header {
+      background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      text-align: center;
+      padding: 18px 16px;
+      box-shadow: 0 4px 15px rgba(30, 58, 138, 0.2);
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .school-logo {
+      width: 62px;
+      height: 62px;
+      object-fit: contain;
+      background: #fff;
+      border-radius: 50%;
+      padding: 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .school-text h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .school-text p {
+      margin: 3px 0 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    /* Login Card */
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 12px 30px rgba(30, 58, 138, 0.12);
+      border-top: 5px solid #1e3a8a;
+    }
+
+    .card-logo {
+      display: block;
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      margin: 0 auto 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #64748b;
+      margin: 4px 0 22px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14.5px;
+      color: #0f172a;
+      background: #f8fafc;
+      transition: all 0.25s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .toggle-password:hover {
+      color: #1e3a8a;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.35);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .error {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      display: none;
+    }
+
+    .help-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    @media (max-width: 480px) {
+      .school-text h1 { font-size: 17px; }
+      .card { padding: 24px 20px; }
+    }
   </style>
 </head>
 <body>
 
+  <!-- Header -->
   <div class="header">
-    <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI</h1>
-    <p>Hilsa (Nalanda), Bihar - 801302 | Student Admission Portal</p>
+    <div class="header-content">
+      <img src="https://highschoolmai.vercel.app/images/logo.png" alt="School Logo" class="school-logo" />
+      <div class="school-text">
+        <h1>RAJKIYEKRIT +2 HIGH SCHOOL MAI</h1>
+        <p>Hilsa (Nalanda), Bihar - 801302 | Student Admission Portal</p>
+      </div>
+    </div>
   </div>
 
+  <!-- Login Card -->
   <div class="container">
-    <!-- LOGIN CARD -->
-    <div id="loginCard" class="card">
+    <div class="card">
+      <img src="https://highschoolmai.vercel.app/images/logo.png" alt="School Logo" class="card-logo" />
       <h2>Student Login (OFSS)</h2>
+      <p class="subtitle">अपने OFSS ID और रजिस्टर्ड मोबाइल नंबर से लॉगिन करें</p>
+
       <form id="loginForm">
-        <label for="ofssId">OFSS ID (Username)</label>
-        <input type="text" id="ofssId" placeholder="Enter OFSS Reference No" required />
+        <div class="form-group">
+          <label for="ofssId">OFSS ID (Username)</label>
+          <div class="input-wrapper">
+            <input type="text" id="ofssId" placeholder="Enter OFSS Reference No" autocomplete="username" required />
+          </div>
+        </div>
 
-        <label for="password">Registered Mobile Number (Password)</label>
-        <input type="tel" id="password" placeholder="Enter 10-digit Mobile Number" required />
+        <div class="form-group">
+          <label for="password">Registered Mobile Number (Password)</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" placeholder="Enter 10-digit Mobile Number" maxlength="10" autocomplete="current-password" required />
+            <button type="button" id="togglePwd" class="toggle-password">Show</button>
+          </div>
+        </div>
 
-        <button type="submit" id="loginBtn" class="btn btn-primary">Login</button>
+        <button type="submit" id="loginBtn" class="btn-primary">Login</button>
         <div id="loginError" class="error"></div>
       </form>
-    </div>
 
-    <!-- DASHBOARD CARD -->
-    <div id="dashboardCard" class="card hidden">
-      <h2>Student Dashboard</h2>
-      <div class="info-box" id="studentInfo"></div>
-
-      <!-- Shown BEFORE Admission Submit -->
-      <div id="beforeSubmitActions" class="hidden">
-        <a href="/student/admission-form.html" class="btn btn-success">Online Admission Form भरें</a>
+      <div class="help-note">
+        लॉगिन में समस्या होने पर विद्यालय कार्यालय से संपर्क करें।
       </div>
-
-      <!-- Shown AFTER Admission Submit -->
-      <div id="afterSubmitActions" class="hidden">
-        <p style="text-align:center; margin:8px 0;">
-          <span class="status-badge">Admission Submitted</span>
-        </p>
-        <a href="/student/print-admission.html" class="btn btn-primary">Admission Form – Print / Download</a>
-        <a href="/student/print-fee-slip.html" class="btn btn-secondary">Fee Slip – Print / Download</a>
-      </div>
-
-      <button type="button" id="logoutBtn" class="btn btn-danger">Logout</button>
     </div>
+  </div>
+
+  <div class="footer">
+    © 2026 RAJKIYEKRIT +2 HIGH SCHOOL MAI. All Rights Reserved.
   </div>
 
   <script>
-    const loginCard = document.getElementById('loginCard');
-    const dashboardCard = document.getElementById('dashboardCard');
     const loginForm = document.getElementById('loginForm');
     const loginError = document.getElementById('loginError');
     const loginBtn = document.getElementById('loginBtn');
-    const studentInfo = document.getElementById('studentInfo');
-    const beforeSubmitActions = document.getElementById('beforeSubmitActions');
-    const afterSubmitActions = document.getElementById('afterSubmitActions');
+    const passwordInput = document.getElementById('password');
+    const togglePwd = document.getElementById('togglePwd');
 
-    function renderDashboard(student, alreadySubmitted, admission) {
-      loginCard.classList.add('hidden');
-      dashboardCard.classList.remove('hidden');
+    // Show / Hide Password
+    togglePwd.addEventListener('click', () => {
+      const isPassword = passwordInput.type === 'password';
+      passwordInput.type = isPassword ? 'text' : 'password';
+      togglePwd.textContent = isPassword ? 'Hide' : 'Show';
+    });
 
-      studentInfo.innerHTML = `
-        <strong>Student Name:</strong> ${student.studentName}<br>
-        <strong>OFSS ID:</strong> ${student.ofssId}<br>
-        <strong>Father's Name:</strong> ${student.fatherName}<br>
-        <strong>Mobile:</strong> ${student.mobile}<br>
-        <strong>Session:</strong> ${student.session}
-        ${admission && admission.applicationNo ? `<br><strong>Application No:</strong> ${admission.applicationNo}` : ''}
-      `;
-
-      if (alreadySubmitted) {
-        beforeSubmitActions.classList.add('hidden');
-        afterSubmitActions.classList.remove('hidden');
-      } else {
-        beforeSubmitActions.classList.remove('hidden');
-        afterSubmitActions.classList.add('hidden');
-      }
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.style.display = 'block';
     }
 
-    async function checkSavedSession() {
-      const saved = sessionStorage.getItem('ofss_student');
-      if (!saved) return;
-      const student = JSON.parse(saved);
-      try {
-        const res = await fetch('/api/student/admission', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'getAdmissionStatus',
-            ofssId: student.ofssId,
-            session: student.session
-          })
-        });
-        const data = await res.json();
-        if (data.success) {
-          sessionStorage.setItem('ofss_submitted', data.alreadySubmitted ? '1' : '0');
-          if (data.admission) {
-            sessionStorage.setItem('ofss_admission', JSON.stringify(data.admission));
-          }
-          renderDashboard(student, data.alreadySubmitted, data.admission);
-        }
-      } catch (e) {
-        renderDashboard(student, sessionStorage.getItem('ofss_submitted') === '1', JSON.parse(sessionStorage.getItem('ofss_admission') || 'null'));
-      }
+    function hideError() {
+      loginError.textContent = '';
+      loginError.style.display = 'none';
     }
 
+    // Agar student pehle se logged in hai to seedha dashboard bhejein
+    if (sessionStorage.getItem('ofss_student')) {
+      window.location.href = '/student/dashboard.html';
+    }
+
+    // Login Submit Handler
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      loginError.textContent = '';
+      hideError();
       loginBtn.disabled = true;
       loginBtn.textContent = 'Checking...';
 
       const ofssId = document.getElementById('ofssId').value.trim();
-      const password = document.getElementById('password').value.trim();
+      const password = passwordInput.value.trim();
 
       try {
         const res = await fetch('/api/student/admission', {
@@ -149,9 +313,7 @@
         const data = await res.json();
 
         if (!data.success) {
-          loginError.textContent = data.message || 'Login failed';
-          loginBtn.disabled = false;
-          loginBtn.textContent = 'Login';
+          showError(data.message || 'Login failed. Please check your details.');
           return;
         }
 
@@ -166,19 +328,12 @@
         window.location.href = '/student/dashboard.html';
 
       } catch (err) {
-        loginError.textContent = 'Server error. Please try again.';
+        showError('Server error. Please try again.');
       } finally {
         loginBtn.disabled = false;
         loginBtn.textContent = 'Login';
       }
     });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      sessionStorage.clear();
-      location.reload();
-    });
-
-    checkSavedSession();
   </script>
 </body>
 </html>
