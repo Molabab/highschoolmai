@@ -179,3 +179,104 @@ $('logoutButton').addEventListener('click', async () => {
 });
 
 loadApplications();
+
+// ==========================================
+// ADMIN NOTICE BOARD MANAGEMENT
+// ==========================================
+async function loadAdminNotices() {
+  const tbody = $('noticeRows');
+  if (!tbody) return;
+  try {
+    const res = await fetch('/api/admin/notifications', { credentials: 'same-origin', cache: 'no-store' });
+    if (res.status === 401) return location.replace('/admin/login.html');
+    const data = await res.json();
+    const list = data.notifications || [];
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="empty">No active notices found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(n => `
+      <tr>
+        <td><span class="app-no-pill">${escapeHtml(n.date || 'Today')}</span></td>
+        <td><strong>${escapeHtml(n.title)}</strong></td>
+        <td>${escapeHtml(n.message)}</td>
+        <td>
+          <button type="button" class="btn logout" data-del-notice="${escapeHtml(n.id)}">🗑 Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">Error: ${escapeHtml(err.message)}</td></tr>`;
+  }
+}
+
+if ($('noticeForm')) {
+  $('noticeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('publishNoticeBtn');
+    const msg = $('noticeStatusMsg');
+    btn.disabled = true;
+    msg.textContent = 'Publishing notice to Google Sheet...';
+
+    try {
+      const res = await fetch('/api/admin/notifications', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'addNotification',
+          data: {
+            title: $('noticeTitle').value.trim(),
+            message: $('noticeMessage').value.trim()
+          }
+        })
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.message || 'Failed to publish');
+
+      $('noticeTitle').value = '';
+      $('noticeMessage').value = '';
+      msg.textContent = '✅ Notice published successfully!';
+      await loadAdminNotices();
+    } catch (err) {
+      msg.textContent = '❌ ' + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+if ($('noticeRows')) {
+  $('noticeRows').addEventListener('click', async e => {
+    const delBtn = e.target.closest('[data-del-notice]');
+    if (!delBtn) return;
+    if (!confirm('क्या आप इस नोटिस को वेबसाइट से हटाना चाहते हैं?')) return;
+
+    const id = delBtn.dataset.delNotice;
+    delBtn.disabled = true;
+    try {
+      const res = await fetch('/api/admin/notifications', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'deleteNotification', id })
+      });
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error(result.message || 'Delete failed');
+      $('noticeStatusMsg').textContent = '🗑 Notice removed.';
+      await loadAdminNotices();
+    } catch (err) {
+      $('noticeStatusMsg').textContent = '❌ ' + err.message;
+      delBtn.disabled = false;
+    }
+  });
+}
+
+if ($('refreshNoticesBtn')) {
+  $('refreshNoticesBtn').addEventListener('click', loadAdminNotices);
+}
+
+loadAdminNotices();
+
