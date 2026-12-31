@@ -1,316 +1,135 @@
-/*==========================================
-  +2 HIGH SCHOOL MAI
-  script.js
-==========================================*/
-
 document.addEventListener("DOMContentLoaded", function () {
+    const NOTICE_SCRIPT_URL = "APNA_SCRIPT_URL_YAHAN_DALEIN";
 
-    /*==========================================
-      MOBILE MENU
-    ==========================================*/
-
-    const menuBtn = document.querySelector(".menu-btn");
-    const navMenu = document.querySelector("nav ul");
-
-    if (menuBtn && navMenu) {
+    // Mobile Menu Toggle
+    const menuBtn = document.getElementById("menuBtn");
+    const navbar = document.getElementById("navbar");
+    if (menuBtn && navbar) {
         menuBtn.addEventListener("click", () => {
-            navMenu.classList.toggle("active");
+            navbar.classList.toggle("open");
+        });
+        navbar.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => navbar.classList.remove("open"));
         });
     }
 
-    /*==========================================
-      HERO SLIDER
-    ==========================================*/
-
+    // Hero Background Slider
     const hero = document.querySelector(".hero");
-
-    const images = [
+    const heroImages = [
         "images/slider1.jpg",
         "images/slider2.jpg",
         "images/slider3.jpg"
     ];
-
-    let index = 0;
-
-    function changeBackground() {
-        if (!hero) return;
-
-        hero.style.backgroundImage =
-            `url('${images[index]}')`;
-
-        hero.style.backgroundSize = "cover";
-        hero.style.backgroundPosition = "center";
-
-        index++;
-
-        if (index >= images.length) {
-            index = 0;
-        }
+    let imgIdx = 0;
+    if (hero) {
+        setInterval(() => {
+            imgIdx = (imgIdx + 1) % heroImages.length;
+            hero.style.backgroundImage = `url('${heroImages[imgIdx]}')`;
+        }, 5000);
     }
 
-    changeBackground();
-
-    setInterval(changeBackground, 5000);
-
-    /*==========================================
-      BACK TO TOP
-    ==========================================*/
-
+    // Sticky Header Shadow & Back To Top Button
+    const header = document.getElementById("siteHeader");
     const topBtn = document.getElementById("topBtn");
-
     window.addEventListener("scroll", () => {
-
-        if (window.scrollY > 400) {
-
-            if (topBtn)
-                topBtn.style.display = "block";
-
-        } else {
-
-            if (topBtn)
-                topBtn.style.display = "none";
-        }
-
+        if (header) header.classList.toggle("scrolled", window.scrollY > 40);
+        if (topBtn) topBtn.style.display = window.scrollY > 400 ? "block" : "none";
     });
-
     if (topBtn) {
-
-        topBtn.addEventListener("click", () => {
-
-            window.scrollTo({
-
-                top: 0,
-
-                behavior: "smooth"
-
-            });
-
-        });
-
+        topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
     }
 
-    /*==========================================
-      SMOOTH SCROLL
-    ==========================================*/
+    // Scroll Reveal Animation
+    const reveals = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) entry.target.classList.add("active");
+        });
+    }, { threshold: 0.15 });
+    reveals.forEach((el) => observer.observe(el));
 
-    const links = document.querySelectorAll("nav a");
-
-    links.forEach(link => {
-
-        link.addEventListener("click", function (e) {
-
-            const href = this.getAttribute("href");
-
-            if (href.startsWith("#")) {
-
-                e.preventDefault();
-
-                const target = document.querySelector(href);
-
-                if (target) {
-
-                    target.scrollIntoView({
-
-                        behavior: "smooth"
-
-                    });
-
+    // Counter Animation
+    const counters = document.querySelectorAll(".counter-item h3");
+    let counterDone = false;
+    const counterObserver = new IntersectionObserver((entries) => {
+        if (counterDone || !entries[0].isIntersecting) return;
+        counterDone = true;
+        counters.forEach((el) => {
+            const target = Number(el.dataset.target || 0);
+            const suffix = el.dataset.suffix || "";
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 60));
+            const timer = setInterval(() => {
+                current += step;
+                if (current >= target) {
+                    el.textContent = target + suffix;
+                    clearInterval(timer);
+                } else {
+                    el.textContent = current + suffix;
                 }
-
-            }
-
+            }, 25);
         });
+    }, { threshold: 0.3 });
+    const counterSection = document.querySelector(".counter-section");
+    if (counterSection) counterObserver.observe(counterSection);
 
-    });
-
-    /*==========================================
-      SCROLL REVEAL
-    ==========================================*/
-
-    const revealItems = document.querySelectorAll(
-        ".about, .card, .gallery img, .principal, .contact, .counter"
-    );
-
-    function revealOnScroll() {
-
-        const trigger = window.innerHeight * 0.85;
-
-        revealItems.forEach(item => {
-
-            const top = item.getBoundingClientRect().top;
-
-            if (top < trigger) {
-
-                item.classList.add("fade-up", "active");
-
-            }
-
-        });
-
+    // Dynamic Notice Board from Google Sheet
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
 
-    window.addEventListener("scroll", revealOnScroll);
+    async function loadPublicNotifications() {
+        const loadingEl = document.getElementById("noticeLoading");
+        const listEl = document.getElementById("noticeList");
+        if (!loadingEl || !listEl) return;
 
-    revealOnScroll();
-
-    /*==========================================
-      COUNTER
-    ==========================================*/
-
-    const counters = document.querySelectorAll(".counter h1");
-
-    let counterStarted = false;
-
-    function runCounter() {
-
-        if (counterStarted) return;
-
-        const counterSection = document.querySelector(".counter");
-
-        if (!counterSection) return;
-
-        const top = counterSection.getBoundingClientRect().top;
-
-        if (top < window.innerHeight - 100) {
-
-            counterStarted = true;
-
-            counters.forEach(counter => {
-
-                const text = counter.innerText.replace(/\D/g, "");
-
-                const target = Number(text);
-
-                let count = 0;
-
-                const speed = target / 120;
-
-                function update() {
-
-                    count += speed;
-
-                    if (count < target) {
-
-                        counter.innerHTML = Math.floor(count) + "+";
-
-                        requestAnimationFrame(update);
-
-                    } else {
-
-                        if (counter.innerText.includes("%")) {
-
-                            counter.innerHTML = target + "%";
-
-                        } else {
-
-                            counter.innerHTML = target + "+";
-
-                        }
-
-                    }
-
-                }
-
-                update();
-
-            });
-
+        if (!NOTICE_SCRIPT_URL || NOTICE_SCRIPT_URL.includes("APNA_SCRIPT_URL")) {
+            loadingEl.textContent = "Notice Board ready! script.js mein Google Apps Script URL add karein.";
+            return;
         }
 
+        try {
+            const res = await fetch(`${NOTICE_SCRIPT_URL}?action=getNotifications&mode=public`);
+            const json = await res.json();
+
+            if (!json.success || !json.data || json.data.length === 0) {
+                loadingEl.textContent = "Abhi koi naya notification nahi hai.";
+                return;
+            }
+
+            listEl.innerHTML = json.data.map((item) => {
+                const title = escapeHtml(item.title);
+                const date = escapeHtml(item.date);
+                const hasLink = item.link && item.link.trim() !== "";
+                const content = hasLink
+                    ? `<a href="${escapeHtml(item.link.trim())}" target="_blank" rel="noopener noreferrer">${title}</a><span class="pdf-badge">PDF</span>`
+                    : `<span>${title}</span>`;
+
+                return `
+                    <div class="notice-item">
+                        <i class="fa-solid fa-circle-chevron-right notice-icon"></i>
+                        <div>
+                            <span class="notice-date">${date}</span>
+                            ${content}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const duration = Math.max(12, json.data.length * 4);
+            listEl.style.animationDuration = `${duration}s`;
+            loadingEl.style.display = "none";
+            listEl.style.display = "flex";
+        } catch (err) {
+            loadingEl.textContent = "Notifications load karne mein samasya aayi.";
+            console.error("Notice error:", err);
+        }
     }
 
-    window.addEventListener("scroll", runCounter);
-
-    runCounter();
-
-    /*==========================================
-      ACTIVE MENU
-    ==========================================*/
-
-    const sections = document.querySelectorAll("section");
-
-    const navLinks = document.querySelectorAll("nav ul li a");
-
-    window.addEventListener("scroll", () => {
-
-        let current = "";
-
-        sections.forEach(section => {
-
-            const sectionTop = section.offsetTop - 120;
-
-            const sectionHeight = section.clientHeight;
-
-            if (pageYOffset >= sectionTop) {
-
-                current = section.getAttribute("id");
-
-            }
-
-        });
-
-        navLinks.forEach(link => {
-
-            link.classList.remove("active");
-
-            if (link.getAttribute("href") === "#" + current) {
-
-                link.classList.add("active");
-
-            }
-
-        });
-
-    });
-
-    /*==========================================
-      STICKY HEADER SHADOW
-    ==========================================*/
-
-    const header = document.querySelector("header");
-
-    window.addEventListener("scroll", () => {
-
-        if (!header) return;
-
-        if (window.scrollY > 50) {
-
-            header.style.boxShadow =
-                "0 8px 20px rgba(0,0,0,.15)";
-
-        } else {
-
-            header.style.boxShadow =
-                "0 2px 10px rgba(0,0,0,.08)";
-
-        }
-
-    });
-
-    /*==========================================
-      GALLERY HOVER EFFECT
-    ==========================================*/
-
-    const galleryImages = document.querySelectorAll(".gallery img");
-
-    galleryImages.forEach(img => {
-
-        img.addEventListener("mouseenter", () => {
-
-            img.style.transform = "scale(1.08)";
-
-        });
-
-        img.addEventListener("mouseleave", () => {
-
-            img.style.transform = "scale(1)";
-
-        });
-
-    });
-
+    loadPublicNotifications();
 });
-
-/*==========================================
-  END OF SCRIPT
-==========================================*/
