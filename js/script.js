@@ -129,6 +129,53 @@ document.addEventListener("DOMContentLoaded", function () {
             loadingEl.textContent = "Notifications load karne mein samasya aayi.";
             console.error("Notice error:", err);
         }
+
+        // ==========================================
+// LIVE NOTICE BOARD LOADER (Google Sheet)
+// ==========================================
+const NOTICE_SCRIPT_URL = "यहाँ_अपना_GOOGLE_APPS_SCRIPT_URL_डालें";
+
+async function loadSchoolNotices() {
+  const loadingEl = document.getElementById("noticeLoading");
+  const listEl = document.getElementById("noticeList");
+  if (!loadingEl || !listEl) return;
+
+  try {
+    const res = await fetch(NOTICE_SCRIPT_URL + "?action=getNotifications");
+    const data = await res.json();
+
+    loadingEl.style.display = "none";
+    listEl.style.display = "block";
+
+    if (!data.notifications || data.notifications.length === 0) {
+      listEl.innerHTML = `
+        <div class="notice-item" style="padding: 15px; text-align: center; color: #666;">
+          अभी कोई नया नोटिफिकेशन उपलब्ध नहीं है।
+        </div>`;
+      return;
+    }
+
+    listEl.innerHTML = data.notifications.map(n => `
+      <div class="notice-item" style="padding: 12px 15px; border-bottom: 1px solid #eee;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+          <strong style="color: #0b3d91; font-size: 14px;">
+            <i class="fa-solid fa-bell" style="color: #e63946; margin-right: 6px;"></i>${n.title}
+          </strong>
+          <span style="font-size: 11px; background: #eef2ff; color: #1e40af; padding: 2px 8px; border-radius: 12px;">
+            ${n.date || ''}
+          </span>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #333; line-height: 1.5;">${n.message}</p>
+      </div>
+    `).join("");
+
+  } catch (err) {
+    loadingEl.innerHTML = `<span style="color: #d9534f;">नोटिफिकेशन लोड नहीं हो सका।</span>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadSchoolNotices);
+
     }
 
     loadPublicNotifications();
