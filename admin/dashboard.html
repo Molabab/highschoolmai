@@ -58,6 +58,49 @@
       </div>
     </section>
 
+        <!-- Notice Board Management Panel -->
+    <section class="panel" style="margin-bottom: 24px;">
+      <div class="section-heading">
+        <div>
+          <h2>📢 Official Notice Board</h2>
+          <p class="subtitle">यहाँ से नया नोटिस डालें जो सीधे वेबसाइट के होमपेज पर दिखेगा</p>
+        </div>
+        <button id="refreshNoticesBtn" class="btn refresh">↻ Refresh Notices</button>
+      </div>
+
+      <form id="noticeForm" style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 12px; align-items: end; margin-bottom: 18px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#334155;">Notice Title *</label>
+          <input type="text" id="noticeTitle" placeholder="उदा. 11th Admission Notice" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-size:14px;">
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#334155;">Notice Message / Link *</label>
+          <input type="text" id="noticeMessage" placeholder="पूरा विवरण या सूचना लिखें..." required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; font-size:14px;">
+        </div>
+        <button type="submit" id="publishNoticeBtn" class="btn update" style="height: 41px;">
+          ➕ Publish Notice
+        </button>
+      </form>
+      <p id="noticeStatusMsg" class="list-message" style="margin-bottom: 12px;"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Title</th>
+              <th>Message</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="noticeRows">
+            <tr><td colspan="4" class="empty">Loading notices...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+
     <!-- Main Applications Panel -->
     <section class="panel">
       <div class="section-heading">
