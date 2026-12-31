@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const NOTICE_SCRIPT_URL = "APNA_SCRIPT_URL_YAHAN_DALEIN";
+    const NOTICE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzOQs2zxBOTutj1Hm0ojFBAkT28O8Ye5_tzq8jRBqmx4Av_cNOz6MnADTEcxUlR5mqMXQ/exec";
 
     // Mobile Menu Toggle
     const menuBtn = document.getElementById("menuBtn");
