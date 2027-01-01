@@ -212,11 +212,14 @@ async function loadAdminNotices() {
   }
 }
 
+
 if ($('noticeForm')) {
   $('noticeForm').addEventListener('submit', async e => {
     e.preventDefault();
+
     const btn = $('publishNoticeBtn');
     const msg = $('noticeStatusMsg');
+
     btn.disabled = true;
     msg.textContent = 'Publishing notice to Google Sheet...';
 
@@ -229,17 +232,26 @@ if ($('noticeForm')) {
           action: 'addNotification',
           data: {
             title: $('noticeTitle').value.trim(),
-            message: $('noticeMessage').value.trim()
+            message: $('noticeMessage').value.trim(),
+            link: $('noticeLink').value.trim()
           }
         })
       });
+
       const result = await res.json();
-      if (!res.ok || !result.success) throw new Error(result.message || 'Failed to publish');
+
+      if (!res.ok || !result.success) {
+        throw new Error(result.message || 'Failed to publish');
+      }
 
       $('noticeTitle').value = '';
       $('noticeMessage').value = '';
+      $('noticeLink').value = '';
+
       msg.textContent = '✅ Notice published successfully!';
+
       await loadAdminNotices();
+
     } catch (err) {
       msg.textContent = '❌ ' + err.message;
     } finally {
@@ -247,6 +259,7 @@ if ($('noticeForm')) {
     }
   });
 }
+
 
 if ($('noticeRows')) {
   $('noticeRows').addEventListener('click', async e => {
