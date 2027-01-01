@@ -135,81 +135,124 @@ document.addEventListener("DOMContentLoaded", function () {
     // ==========================================
     // OFFICIAL LIVE NOTICE BOARD
     // ==========================================
-    async function loadSchoolNotices() {
-        const loadingEl = document.getElementById("noticeLoading");
-        const listEl = document.getElementById("noticeList");
 
-        if (!loadingEl || !listEl) return;
+async function loadSchoolNotices() {
+    const loadingEl = document.getElementById("noticeLoading");
+    const listEl = document.getElementById("noticeList");
+
+    if (!loadingEl || !listEl) return;
+
+    try {
+        const response = await fetch(
+            NOTICE_SCRIPT_URL + "?action=getNotifications&t=" + Date.now(),
+            {
+                method: "GET",
+                cache: "no-store"
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error("Server Error: " + response.status);
+        }
+
+        const responseText = await response.text();
+        let result;
 
         try {
-            const response = await fetch(
-                NOTICE_SCRIPT_URL + "?action=getNotifications&t=" + Date.now(),
-                {
-                    method: "GET",
-                    cache: "no-store"
-                }
-            );
+            result = JSON.parse(responseText);
+        } catch (error) {
+            throw new Error("Google Sheet returned invalid JSON");
+        }
 
-            if (!response.ok) {
-                throw new Error("Server Error: " + response.status);
-            }
+        if (!result.success) {
+            throw new Error(result.message || "Unable to load notifications");
+        }
 
-            const responseText = await response.text();
-            let result;
+        const notices = result.notifications || [];
 
-            try {
-                result = JSON.parse(responseText);
-            } catch (error) {
-                throw new Error("Google Sheet returned invalid JSON");
-            }
-
-            if (!result.success) {
-                throw new Error(result.message || "Unable to load notifications");
-            }
-
-            const notices = result.notifications || [];
-
-            if (!notices.length) {
-                listEl.innerHTML = `
-                    <div class="notice-item" style="padding:15px;text-align:center;color:#666;">
-                        अभी कोई नया नोटिफिकेशन उपलब्ध नहीं है।
-                    </div>
-                `;
-                loadingEl.style.display = "none";
-                listEl.style.display = "block";
-                return;
-            }
-
-            listEl.innerHTML = notices.map(notice => {
-                const title = escapeHtml(notice.title);
-                const message = escapeHtml(notice.message);
-                const date = escapeHtml(notice.date || "");
-
-                return `
-                    <div class="notice-item">
-                        <div class="notice-item-content">
-                            <div class="notice-heading">
-                                <strong>
-                                    <i class="fa-solid fa-bell" style="color:#e63946;margin-right:6px;"></i>
-                                    ${title}
-                                </strong>
-                                <span class="notice-date">${date}</span>
-                            </div>
-                            <p class="notice-message">${message}</p>
-                        </div>
-                    </div>
-                `;
-            }).join("");
+        if (!notices.length) {
+            listEl.innerHTML = `
+                <div class="notice-item" style="padding:15px;text-align:center;color:#666;">
+                    अभी कोई नया नोटिफिकेशन उपलब्ध नहीं है।
+                </div>
+            `;
 
             loadingEl.style.display = "none";
-            listEl.style.display = "flex";
-
-        } catch (error) {
-            console.error("Notice Board Error:", error);
-            loadingEl.textContent = "नोटिफिकेशन लोड नहीं हो सका। कृपया कुछ समय बाद पुनः प्रयास करें।";
-            loadingEl.style.display = "block";
+            listEl.style.display = "block";
+            return;
         }
+
+        listEl.innerHTML = notices.map(notice => {
+            const title = escapeHtml(notice.title);
+            const message = escapeHtml(notice.message);
+            const date = escapeHtml(notice.date || "");
+
+            // Har notification ka apna URL check hoga
+            let safeLink = "";
+
+            if (notice.link) {
+                try {
+                    const parsedUrl = new URL(notice.link);
+
+                    if (
+                        parsedUrl.protocol === "https:" ||
+                        parsedUrl.protocol === "http:"
+                    ) {
+                        safeLink = escapeHtml(parsedUrl.href);
+                    }
+                } catch (error) {
+                    safeLink = "";
+                }
+            }
+
+            const content = `
+                <div class="notice-item-content">
+                    <div class="notice-heading">
+                        <strong>
+                            <i class="fa-solid fa-bell" style="color:#e63946;margin-right:6px;"></i>
+                            ${title}
+                        </strong>
+                        <span class="notice-date">${date}</span>
+                    </div>
+                    <p class="notice-message">${message}</p>
+                </div>
+            `;
+
+            // URL hai to poora notification clickable hoga
+            if (safeLink) {
+                return `
+                    <a class="notice-item"
+                       href="${safeLink}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       style="display:block;color:inherit;text-decoration:none;cursor:pointer;">
+                        ${content}
+                    </a>
+                `;
+            }
+
+            // URL nahi hai to normal notification
+            return `
+                <div class="notice-item">
+                    ${content}
+                </div>
+            `;
+
+        }).join("");
+
+        loadingEl.style.display = "none";
+        listEl.style.display = "flex";
+
+    } catch (error) {
+        console.error("Notice Board Error:", error);
+
+        loadingEl.textContent =
+            "नोटिफिकेशन लोड नहीं हो सका। कृपया कुछ समय बाद पुनः प्रयास करें।";
+
+        loadingEl.style.display = "block";
     }
+}
+
 
     loadSchoolNotices();
 
