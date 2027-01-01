@@ -1000,3 +1000,37 @@ img {
         animation: none;
     }
 }
+
+
+/* ===== NOTICE BOARD ONLY UPDATE ===== */
+
+.notice-item {
+    flex-shrink: 0;
+    line-height: 1.6;
+}
+
+.notice-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.notice-heading {
+    display: block;
+    color: var(--primary);
+    font-weight: 700;
+    margin-bottom: 3px;
+}
+
+.notice-message {
+    color: var(--text-dark);
+    overflow-wrap: anywhere;
+}
+
+.notice-scroll-track {
+    animation: scrollNoticeUp 25s linear infinite;
+}
+
+.notice-board-body:hover .notice-scroll-track {
+    animation-play-state: paused;
+}
+
